@@ -4,7 +4,7 @@ using Dalamud.Interface.Utility.Raii;
 
 namespace BossMod;
 
-[ConfigDisplay(Name = "Party Roles", Order = 2, Group = "General")]
+[ConfigDisplay(Name = "小队职能", Order = 2, Group = "常规")]
 public class PartyRolesConfig : ConfigNode
 {
     public enum Assignment { MT, OT, H1, H2, M1, M2, R1, R2, Unassigned }
@@ -75,7 +75,7 @@ public class PartyRolesConfig : ConfigNode
             {
                 foreach (var r in typeof(Assignment).GetEnumValues())
                     ImGui.TableSetupColumn(r.ToString(), ImGuiTableColumnFlags.None, 25);
-                ImGui.TableSetupColumn("Name");
+                ImGui.TableSetupColumn("名称");
                 ImGui.TableHeadersRow();
 
                 for (var i = 0; i < PartyState.MaxPartySize; ++i)
@@ -110,16 +110,16 @@ public class PartyRolesConfig : ConfigNode
         if (AssignmentsPerSlot(ws.Party).Length == 0)
         {
             using var color = ImRaii.PushColor(ImGuiCol.Text, 0xff00ffff);
-            ImGui.TextUnformatted("Invalid assignments: there should be exactly one raid member per role");
+            ImGui.TextUnformatted("分配无效：每个职能应恰好对应一名团队成员");
         }
         else
         {
             using var color = ImRaii.PushColor(ImGuiCol.Text, 0xff00ff00);
-            ImGui.TextUnformatted("All good!");
+            ImGui.TextUnformatted("分配正常！");
         }
 
         using var _ = ImRaii.Disabled(party.Count != 8);
-        if (ImGui.Button("Auto-assign slots"))
+        if (ImGui.Button("自动分配职能"))
             TryAutoAssign(party);
     }
 

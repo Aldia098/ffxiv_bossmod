@@ -1,39 +1,152 @@
-name: Build & Publish to Dynamis
+name: Build and publish plugin
 
 on:
   push:
     branches:
       - master
-      - testing
   workflow_dispatch:
-    inputs:
-      testing:
-        description: 'Testing release'
-        required: true
-        type: boolean
+
+permissions:
+  contents: write
 
 jobs:
-  build:
-    uses: Jaksuhn/DynamisPublishAction/.github/workflows/dynamis.yml@master
-    with:
-      plugin_id: 30
-      build_command: publish
-      testing: ${{ inputs.testing || github.ref == 'refs/heads/testing' }}
-    secrets:
-      publisher_key: ${{ secrets.PUBLISHER_KEY }}
-
-  make_release:
+  publish:
     runs-on: ubuntu-latest
-    needs: build
-    if: needs.build.outputs.completed == 'true'
+    env:
+      DALAMUD_HOME: /tmp/dalamud
+      APPDATA: /tmp/appdata
     steps:
-      - uses: actions/download-artifact@v5
+      - name: Checkout Repository
+        uses: actions/checkout@v4
         with:
-          name: latest_zip
+          submodules: true
+          fetch-depth: 0
 
-      - uses: softprops/action-gh-release@v2
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
         with:
-          name: ${{ needs.build.outputs.version }}
-          tag_name: ${{ needs.build.outputs.release_type == 'testing' && 't' || 'v' }}${{ needs.build.outputs.version }}
-          prerelease: ${{ needs.build.outputs.release_type == 'testing' }}
-          files: latest.zip
+          dotnet-version: 10.0.x
+
+      - name: Download Dalamud Latest
+        run: |
+          mkdir -p "$APPDATA/vbm/modules-dev"
+          wget https://goatcorp.github.io/dalamud-distrib/latest.zip -O ${{ env.DALAMUD_HOME }}.zip
+          unzip ${{ env.DALAMUD_HOME }}.zip -d ${{ env.DALAMUD_HOME }}
+
+      - name: Restore Project
+        run: |
+          # Restore the Release solution graph used by publish, including projects
+          # that the default Debug restore skips (notably benchmarks).
+          dotnet restore BossMod.sln -p:Configuration=Release
+          dotnet restore BossMod/BossMod.csproj -p:Configuration=Release
+          dotnet restore BossMod.Modules/BossMod.Modules.csproj -p:Configuration=Release
+          dotnet restore BossMod.Autorotation/BossMod.Autorotation.csproj -p:Configuration=Release
+          dotnet restore BossMod.Ultimate/BossMod.Ultimate.csproj -p:Configuration=Release
+          dotnet restore benchmarks/benchmarks.csproj -p:Configuration=Release
+
+      - name: Publish Plugin
+        run: dotnet publish BossMod/BossMod.csproj -c Release --no-restore
+
+      - name: Locate latest.zip
+        id: zip
+        run: |
+          ZIP=$(find BossMod/bin -path '*publish*' -name latest.zip | head -n 1)
+          if [ -z "$ZIP" ]; then
+            echo "latest.zip was not produced"
+            find BossMod/bin -type f | head -n 50
+            exit 1
+          fi
+          echo "path=$ZIP" >> "$GITHUB_OUTPUT"
+          echo "Found $ZIP"
+
+      - name: Read plugin metadata
+        id: meta
+        run: |
+          VERSION=$(python3 - <<'PY'
+          import re
+          text = open("Common.targets", encoding="utf-8").read()
+          m = re.search(r"<Version>([^<]+)</Version>", text)
+          print(m.group(1) if m else "0.0.0.0")
+          PY
+          )
+          API=$(python3 - <<'PY'
+          import json
+          from pathlib import Path
+          packed = Path("BossMod/bin/Release/publish/BossMod/BossMod.json")
+          if not packed.exists():
+              packed = Path("BossMod/bin/Release/publish/BossMod.json")
+          data = json.loads(packed.read_text(encoding="utf-8"))
+          print(data.get("DalamudApiLevel", 15))
+          PY
+          )
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "api=$API" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Generate pluginmaster.json
+        run: |
+          python3 - <<'PY'
+          import json, os, time
+          from pathlib import Path
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          version = os.environ["VERSION"]
+          tag = os.environ["TAG"]
+          api = int(os.environ["API"])
+          manifest = json.loads(Path("BossMod/BossMod.json").read_text(encoding="utf-8"))
+          download = f"https://github.com/{repo}/releases/download/{tag}/latest.zip"
+          entry = {
+              "Author": manifest.get("Author", "veyn"),
+              "Name": manifest.get("Name", "Boss Mod (中文版)"),
+              "Punchline": manifest.get("Punchline", ""),
+              "Description": manifest.get("Description", ""),
+              "InternalName": "BossMod",
+              "AssemblyVersion": version,
+              "RepoUrl": f"https://github.com/{repo}",
+              "ApplicableVersion": "any",
+              "DalamudApiLevel": api,
+              "IsHide": False,
+              "IsTestingExclusive": False,
+              "DownloadCount": 0,
+              "LastUpdate": int(time.time()),
+              "DownloadLinkInstall": download,
+              "DownloadLinkUpdate": download,
+              "DownloadLinkTesting": download,
+              "IconUrl": manifest.get("IconUrl", ""),
+              "ImageUrls": manifest.get("ImageUrls", []),
+          }
+          Path("pluginmaster.json").write_text(json.dumps([entry], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          generated = json.loads(Path("pluginmaster.json").read_text(encoding="utf-8"))
+          assert generated[0]["InternalName"] == "BossMod"
+          assert generated[0]["DownloadLinkInstall"].endswith("/latest.zip")
+          print(Path("pluginmaster.json").read_text(encoding="utf-8"))
+          PY
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          API: ${{ steps.meta.outputs.api }}
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ steps.meta.outputs.version }}
+          tag_name: ${{ steps.meta.outputs.tag }}
+          files: |
+            ${{ steps.zip.outputs.path }}
+            pluginmaster.json
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Update pluginmaster.json on master
+        if: github.ref == 'refs/heads/master'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pluginmaster.json
+          if git diff --cached --quiet; then
+            echo "pluginmaster.json unchanged"
+            exit 0
+          fi
+          git commit -m "chore: update pluginmaster.json [skip ci]"
+          git push origin HEAD:master

@@ -1,39 +1,39 @@
 ﻿namespace BossMod;
 
-[ConfigDisplay(Name = "Generic solver settings", Order = 8, Group = "Radar & Modules")]
+[ConfigDisplay(Name = "通用求解器设置", Order = 8, Group = "雷达与模块")]
 public sealed class AIHintsConfig : ConfigNode
 {
     public enum DonutFallbackBehavior
     {
-        [PropertyDisplay("Assume the AOE is circular, with no inner safe spot")]
+        [PropertyDisplay("假定范围伤害为圆形，内部没有安全点")]
         AssumeCircle,
-        [PropertyDisplay("Ignore entirely")]
+        [PropertyDisplay("完全忽略")]
         Ignore
     }
 
-    [PropertyDisplay("Behavior for unknown donut AOEs", since: "0.3.0.0", tooltip: "This setting only applies when no module is active.")]
+    [PropertyDisplay("未知环形范围伤害的处理方式", since: "0.3.0.0", tooltip: "此设置仅在没有激活模块时生效。")]
     public DonutFallbackBehavior DonutFallback = DonutFallbackBehavior.AssumeCircle;
 
-    [PropertyDisplay("Guessed angle for unknown cone AOEs", since: "0.3.0.0", tooltip: "This setting only applies when no module is active.")]
+    [PropertyDisplay("未知扇形范围伤害的推测角度", since: "0.3.0.0", tooltip: "此设置仅在没有激活模块时生效。")]
     [PropertySlider(1, 180)]
     public float ConeFallbackAngle = 180;
 
     public enum OmenBehavior
     {
-        [PropertyDisplay("Best-effort guess; ignore large untelegraphed circles, which are usually raidwides")]
+        [PropertyDisplay("尽力推测；忽略通常为全体伤害的大型无预兆圆形")]
         Automatic,
-        [PropertyDisplay("Best-effort guess; hint all actions")]
+        [PropertyDisplay("尽力推测；提示所有技能")]
         AutomaticConservative,
-        [PropertyDisplay("Ignore entirely")]
+        [PropertyDisplay("完全忽略")]
         OmenOnly
     }
 
-    [PropertyDisplay("Behavior for actions without AOE indicators", since: "0.3.0.0", tooltip: "This setting only applies when no module is active.")]
+    [PropertyDisplay("没有范围伤害指示的技能处理方式", since: "0.3.0.0", tooltip: "此设置仅在没有激活模块时生效。")]
     public OmenBehavior OmenSetting = OmenBehavior.Automatic;
 
-    [PropertyDisplay("Enable raycasting", tooltip: "Prevents VBM from trying to attack mobs that it can't see. Disable to improve performance, but AI mode will not behave optimally.")]
+    [PropertyDisplay("启用射线检测", tooltip: "防止 VBM 尝试攻击看不见的怪物。关闭可提升性能，但 AI 模式将无法达到最佳表现。")]
     public bool EnableRaycasts = true;
 
-    [PropertyDisplay("Enable priority tracing", tooltip: "Only useful for debugging. Will slightly reduce performance.")]
+    [PropertyDisplay("启用优先级追踪", tooltip: "仅用于调试。会略微降低性能。")]
     public bool PriorityTracing = false;
 }

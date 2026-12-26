@@ -3,7 +3,7 @@
 [ConfigDisplay(Parent = typeof(DawntrailConfig), Order = -8)]
 public class RM05SDancingGreenConfig : ConfigNode
 {
-    [PropertyDisplay("Seconds in advance to show spotlight safe spots (default: 15)")]
+    [PropertyDisplay("提前多少秒显示聚光灯安全点（默认：15）")]
     [PropertySlider(5, 30)]
     public float SpotlightHintSeconds = 15;
 }

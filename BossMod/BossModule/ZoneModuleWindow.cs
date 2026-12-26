@@ -9,7 +9,7 @@ public class ZoneModuleWindow : UIWindow
     private readonly RotationModuleManager _rmm;
     private bool _wasOpen;
 
-    public ZoneModuleWindow(ZoneModuleManager zmm, RotationModuleManager rmm) : base("Zone module###Zone module", false, new(400, 400))
+    public ZoneModuleWindow(ZoneModuleManager zmm, RotationModuleManager rmm) : base("区域模块###Zone module", false, new(400, 400))
     {
         _zmm = zmm;
         _rmm = rmm;
@@ -25,7 +25,7 @@ public class ZoneModuleWindow : UIWindow
         {
             var title = d.Name;
             if (title.IsNullOrEmpty())
-                title = "Zone module###Zone module";
+                title = "区域模块###Zone module";
             WindowName = title;
             Flags = d.Flags;
         }

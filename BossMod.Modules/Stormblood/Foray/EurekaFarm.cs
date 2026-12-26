@@ -14,21 +14,21 @@ public sealed class NMAttribute(uint nameID, uint prepNameID, uint fateID = 0) :
     public string Label => $"{ModuleViewer.BNpcName(nameID)} ({ModuleViewer.BNpcName(prepNameID)})";
 }
 
-[ConfigDisplay(Name = "Eureka", Parent = typeof(StormbloodConfig))]
+[ConfigDisplay(Name = "优雷卡", Parent = typeof(StormbloodConfig))]
 public class EurekaConfig : ConfigNode
 {
-    [PropertyDisplay("Enable the prep module (and overlay)")]
+    [PropertyDisplay("启用准备模块（及叠加层）")]
     public bool Enabled = true;
 
-    [PropertyDisplay("Max range to look for new mobs to pull")]
+    [PropertyDisplay("寻找新怪物的最大距离")]
     [PropertySlider(20, 120)]
     public float MaxPullDistance = 30;
 
-    [PropertyDisplay("Max number of mobs to pull at once (0 for no limit)")]
+    [PropertyDisplay("一次最多拉怪数量（0 为不限制）")]
     [PropertySlider(0, 30)]
     public int MaxPullCount = 10;
 
-    [PropertyDisplay("Only attack mobs that are already in combat")]
+    [PropertyDisplay("仅攻击已进入战斗的怪物")]
     public bool AssistMode;
 }
 

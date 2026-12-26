@@ -43,20 +43,20 @@ public class CooldownPlannerColumns : Timeline.ColumnGroup
 
     public void DrawCommonControls()
     {
-        if (ImGui.Button("Modules"))
+        if (ImGui.Button("模块"))
             ImGui.OpenPopup("modules");
         ImGui.SameLine();
-        if (ImGui.Button("Column visibility"))
+        if (ImGui.Button("列显示"))
             ImGui.OpenPopup("columns");
         ImGui.SameLine();
-        if (ImGui.Button("Export to clipboard"))
+        if (ImGui.Button("导出到剪贴板"))
             ExportToClipboard();
         ImGui.SameLine();
-        if (ImGui.Button("Import from clipboard"))
+        if (ImGui.Button("从剪贴板导入"))
             ImportFromClipboard();
         ImGui.SameLine();
         ImGui.SetNextItemWidth(150);
-        Modified |= ImGui.InputText("Name", ref Plan.Name, 255);
+        Modified |= ImGui.InputText("名称", ref Plan.Name, 255);
 
         using (var popup = ImRaii.Popup("modules"))
         {
@@ -88,7 +88,7 @@ public class CooldownPlannerColumns : Timeline.ColumnGroup
                         using var tooltip = ImRaii.Tooltip();
                         if (tooltip.Alive)
                         {
-                            ImGui.TextUnformatted("Hold shift to remove");
+                            ImGui.TextUnformatted("按住 Shift 以移除");
                             UIRotationModule.DescribeModule(m.Type, m.Definition);
                         }
                     }
@@ -139,7 +139,7 @@ public class CooldownPlannerColumns : Timeline.ColumnGroup
         if (ImGui.Button("<##Phase") && selectedPhase > 0)
             --selectedPhase;
         ImGui.SameLine();
-        ImGui.TextUnformatted($"Current phase: {selectedPhase + 1}/{_tree.Phases.Count}");
+        ImGui.TextUnformatted($"当前阶段：{selectedPhase + 1}/{_tree.Phases.Count}");
         ImGui.SameLine();
         if (ImGui.Button(">##Phase") && selectedPhase < _tree.Phases.Count - 1)
             ++selectedPhase;
@@ -164,7 +164,7 @@ public class CooldownPlannerColumns : Timeline.ColumnGroup
         if (ImGui.Button("<##Branch") && _phaseBranches[selectedPhase] > 0)
             --_phaseBranches[selectedPhase];
         ImGui.SameLine();
-        ImGui.TextUnformatted($"Current branch: {_phaseBranches[selectedPhase] + 1}/{selPhase.StartingNode.NumBranches}");
+        ImGui.TextUnformatted($"当前分支：{_phaseBranches[selectedPhase] + 1}/{selPhase.StartingNode.NumBranches}");
         ImGui.SameLine();
         if (ImGui.Button(">##Branch") && _phaseBranches[selectedPhase] < selPhase.StartingNode.NumBranches - 1)
             ++_phaseBranches[selectedPhase];

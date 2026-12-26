@@ -5,12 +5,12 @@ public class RM10STheXtremesConfig : ConfigNode
 {
     public enum CleanseOrder
     {
-        [PropertyDisplay("Don't assume any order")]
+        [PropertyDisplay("不假定任何顺序")]
         None,
-        [PropertyDisplay("Healers -> Melee -> Ranged")]
+        [PropertyDisplay("治疗 -> 近战 -> 远程")]
         HMR
     }
 
-    [PropertyDisplay("Insane Air 2: Cleanse order")]
+    [PropertyDisplay("疯狂气流 2：净化顺序")]
     public CleanseOrder IA2CleanseOrder = CleanseOrder.HMR;
 }

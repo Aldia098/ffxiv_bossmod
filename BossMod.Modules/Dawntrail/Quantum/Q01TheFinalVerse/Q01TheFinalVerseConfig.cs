@@ -9,13 +9,13 @@ public class Q01TheFinalVerseConfig : ConfigNode
     // TODO: fixed positions strat where everyone stacks at the end
     public enum SinBearer
     {
-        [PropertyDisplay("Don't assume any order")]
+        [PropertyDisplay("不假定任何顺序")]
         None,
-        [PropertyDisplay("MMRR -> Roles -> MMRR (accelerated 1st pass)")]
+        [PropertyDisplay("近近远远 -> 职能 -> 近近远远（首次传递加速）")]
         AccelFirst,
     }
 
-    [PropertyDisplay("Sin Bearer pass order", tooltip: "Each party member needs a unique role in Party Roles Assignment for pass order to be calculated correctly")]
+    [PropertyDisplay("罪业传递顺序", tooltip: "每位小队成员都需要在小队职能分配中拥有唯一职能，才能正确计算传递顺序")]
     public SinBearer SinBearerOrder = SinBearer.AccelFirst;
 
     public struct FlamebornAssignment

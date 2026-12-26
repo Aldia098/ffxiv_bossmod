@@ -1,14 +1,14 @@
 ﻿namespace BossMod;
 
-[ConfigDisplay(Name = "Full duty automation", Order = 7, Group = "AI & Automation")]
+[ConfigDisplay(Name = "整场任务自动化", Order = 7, Group = "AI 与自动化")]
 public sealed class ZoneModuleConfig : ConfigNode
 {
-    [PropertyDisplay("Enable automatic execution of quest battles / solo duties")]
+    [PropertyDisplay("启用任务战斗 / 单人任务的自动执行")]
     public bool EnableQuestBattles = false;
 
-    [PropertyDisplay("Draw waypoints in game world")]
+    [PropertyDisplay("在游戏场景中绘制路径点")]
     public bool ShowWaypoints = false;
 
-    [PropertyDisplay("Use dash abilities for navigation (Smudge, Elusive Jump, etc)")]
+    [PropertyDisplay("使用冲刺技能进行导航（以太变移、后跳等）")]
     public bool UseDash = true;
 }

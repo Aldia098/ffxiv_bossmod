@@ -3,32 +3,32 @@
 [ConfigDisplay(Parent = typeof(DawntrailConfig), Order = -7)]
 class RM06SSugarRiotConfig : ConfigNode
 {
-    [PropertyDisplay("Enable priority hints for adds phase (only used by VBM autorotation)")]
+    [PropertyDisplay("启用小怪阶段优先级提示（仅供 VBM 自动循环使用）")]
     public bool EnableAddsHints = false;
 
-    [PropertyDisplay("Forbid DoTs on squirrels, mantas, rams, and jabberwock", depends: nameof(EnableAddsHints))]
+    [PropertyDisplay("禁止对松鼠、蝠鲼、公羊和贾巴沃克上持续伤害", depends: nameof(EnableAddsHints))]
     public bool SmartDots = true;
 
     public enum CatDotStrategy
     {
-        [PropertyDisplay("From ranged only")]
+        [PropertyDisplay("仅远程")]
         RangedOnly,
-        [PropertyDisplay("From all roles")]
+        [PropertyDisplay("所有职能")]
         All,
-        [PropertyDisplay("None")]
+        [PropertyDisplay("无")]
         None
     }
 
-    [PropertyDisplay("Allow DoT usage on cat", depends: nameof(EnableAddsHints))]
+    [PropertyDisplay("允许对猫上持续伤害", depends: nameof(EnableAddsHints))]
     public CatDotStrategy CatDotPolicy = CatDotStrategy.RangedOnly;
 
-    [PropertyDisplay("Use single-target rotation on rays", depends: nameof(EnableAddsHints))]
+    [PropertyDisplay("对鳐鱼使用单体循环", depends: nameof(EnableAddsHints))]
     public bool MantaPrio = true;
 
-    [PropertyDisplay("Prioritize jabberwock over other adds", depends: nameof(EnableAddsHints))]
+    [PropertyDisplay("优先攻击贾巴沃克而非其他小怪", depends: nameof(EnableAddsHints))]
     public bool JabberwockPrio = true;
 
-    [PropertyDisplay("Prevent melees and tanks from hitting untethered rays", depends: nameof(EnableAddsHints))]
+    [PropertyDisplay("阻止近战与坦克攻击未连线的鳐鱼", depends: nameof(EnableAddsHints))]
     public bool ForbiddenManta = true;
 }
 

@@ -5,47 +5,47 @@ public class RM08SHowlingBladeConfig : ConfigNode
 {
     public enum ReignStrategy
     {
-        [PropertyDisplay("Show both safespots for current role")]
+        [PropertyDisplay("显示当前职能的两个安全点")]
         Any,
-        [PropertyDisplay("Assume G1 left, G2 right when looking at boss from arena center")]
+        [PropertyDisplay("从场地中央面向首领时，假定 G1 在左、G2 在右")]
         Standard,
-        [PropertyDisplay("Assume G1 right, G2 left when looking at boss from arena center")]
+        [PropertyDisplay("从场地中央面向首领时，假定 G1 在右、G2 在左")]
         Inverse,
-        [PropertyDisplay("None")]
+        [PropertyDisplay("无")]
         Disabled
     }
 
-    [PropertyDisplay("Revolutionary Reign positioning hints")]
+    [PropertyDisplay("革命统治站位提示")]
     public ReignStrategy ReignHints = ReignStrategy.Standard;
 
     public enum TerrestrialRageStrategy
     {
-        [PropertyDisplay("No hints")]
+        [PropertyDisplay("无提示")]
         None,
-        [PropertyDisplay("Clocks - stack marker goes to N/NE safe spot, spreads adjust")]
+        [PropertyDisplay("时钟站位 - 分摊标记去北/东北安全点，分散随之调整")]
         Clock,
         // Toxic, DN TODO
     }
 
-    [PropertyDisplay("Terrestrial Rage")]
+    [PropertyDisplay("大地之怒")]
     public TerrestrialRageStrategy TRHints = TerrestrialRageStrategy.None;
 
-    [PropertyDisplay("Beckon Moonlight: highlight first and third safe quadrants on minimap (aka \"quad moonlight\")")]
+    [PropertyDisplay("招月：在小地图上高亮第一与第三安全象限（俗称四象限月光）")]
     public bool QuadMoonlightHints = false;
 
     public enum LamentTowerStrategy
     {
-        [PropertyDisplay("No tower hints")]
+        [PropertyDisplay("无踩塔提示")]
         None,
-        [PropertyDisplay("Rinon - healers S, long tank SW, long tank partner SE, long healer partner N, short tank and partner N")]
+        [PropertyDisplay("Rinon - 治疗南，长坦西南，长坦搭档东南，长奶搭档北，短坦及其搭档北")]
         Rinon,
     }
 
-    [PropertyDisplay("Lone Wolf's Lament")]
+    [PropertyDisplay("孤狼悲歌")]
     public LamentTowerStrategy TowerHints = LamentTowerStrategy.Rinon;
 
-    [PropertyDisplay("Windfang/Stonefang clock spots", tooltip: "Only used by AI")]
+    [PropertyDisplay("风牙/石牙时钟站位", tooltip: "仅供 AI 使用")]
     [GroupDetails(["N", "NE", "E", "SE", "S", "SW", "W", "NW"])]
-    [GroupPreset("Default", [0, 4, 6, 2, 5, 3, 7, 1])]
+    [GroupPreset("默认", [0, 4, 6, 2, 5, 3, 7, 1])]
     public GroupAssignmentUnique WindfangStonefangSpots = new() { Assignments = [0, 4, 6, 2, 5, 3, 7, 1] };
 }

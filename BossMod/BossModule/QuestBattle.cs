@@ -397,7 +397,7 @@ public abstract class QuestBattle : ZoneModule
 
     public override void DrawWindow(RotationModuleManager rmm)
     {
-        Overlays.DrawPseudoTitlebar("VBM Solo Duties", typeof(ZoneModuleConfig), 61805, "Disable solo duty runner", () =>
+        Overlays.DrawPseudoTitlebar("VBM 单人任务", typeof(ZoneModuleConfig), 61805, "禁用单人任务自动执行", () =>
         {
             _config.EnableQuestBattles = false;
             _config.Modified.Fire();
@@ -411,14 +411,14 @@ public abstract class QuestBattle : ZoneModule
 
         if (!Service.IsDev)
         {
-            ImGui.Button("Stuck?");
+            ImGui.Button("卡住了？");
             return;
         }
 
-        if (ImGui.Button("Leave duty"))
+        if (ImGui.Button("离开任务"))
             _abandonDuty?.Invoke(false);
         ImGui.SameLine();
-        UIMisc.HelpMarker("Attempt to leave duty by directly sending the \"abandon duty\" packet, which may be able to bypass the out-of-combat restriction. Only works in some duties.");
+        UIMisc.HelpMarker("尝试直接发送「放弃任务」数据包离开任务，可能绕过非战斗限制。仅在部分任务中有效。");
 
         ImGui.Spacing();
         ImGui.Separator();

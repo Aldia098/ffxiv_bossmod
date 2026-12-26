@@ -1,81 +1,81 @@
 ﻿namespace BossMod;
 
-[ConfigDisplay(Name = "In-game overlay", Order = -8, Group = "General")]
+[ConfigDisplay(Name = "游戏内叠加层", Order = -8, Group = "常规")]
 public class OverlayConfig : ConfigNode
 {
     public enum PixelBehavior
     {
-        [PropertyDisplay("Disabled")]
+        [PropertyDisplay("禁用")]
         Disabled,
-        [PropertyDisplay("In combat")]
+        [PropertyDisplay("战斗中")]
         Combat,
-        [PropertyDisplay("In duty")]
+        [PropertyDisplay("任务中")]
         Duty,
-        [PropertyDisplay("In duty or combat")]
+        [PropertyDisplay("任务中或战斗中")]
         Either,
-        [PropertyDisplay("In duty and combat")]
+        [PropertyDisplay("任务中且战斗中")]
         Both,
     }
 
-    [PropertyDisplay("Show player hitbox pixel")]
+    [PropertyDisplay("显示玩家判定点")]
     [PropertyRadio(true)]
     public PixelBehavior ShowPixel;
 
-    [PropertyDisplay("Indicator size", depends: nameof(ShowPixel))]
+    [PropertyDisplay("指示大小", depends: nameof(ShowPixel))]
     [PropertySlider(0, 5)]
     public float PixelSize = 2.5f;
 
     public enum RingBehavior
     {
-        [PropertyDisplay("Disabled")]
+        [PropertyDisplay("禁用")]
         Disabled,
-        [PropertyDisplay("As melee or tank")]
+        [PropertyDisplay("作为近战或坦克时")]
         Melee,
-        [PropertyDisplay("Always")]
+        [PropertyDisplay("始终")]
         Everyone
     }
 
-    [PropertyDisplay("Show target range indicator")]
+    [PropertyDisplay("显示目标距离指示")]
     [PropertyRadio(true)]
     public RingBehavior ShowTargetRing;
 
     public enum AutoRingBehavior
     {
-        [PropertyDisplay("Disabled")]
+        [PropertyDisplay("禁用")]
         Disabled,
-        [PropertyDisplay("As tank")]
+        [PropertyDisplay("作为坦克时")]
         Tank,
-        [PropertyDisplay("Always")]
+        [PropertyDisplay("始终")]
         Everyone
     }
 
-    [PropertyDisplay("Show enemy autoattack range indicator", depends: nameof(ShowTargetRing))]
+    [PropertyDisplay("显示敌人自动攻击距离指示", depends: nameof(ShowTargetRing))]
     [PropertyRadio(true)]
     public AutoRingBehavior ShowAutos = AutoRingBehavior.Tank;
 
-    [PropertyDisplay("Highlight current slice", depends: nameof(ShowTargetRing))]
+    [PropertyDisplay("高亮当前身位扇区", depends: nameof(ShowTargetRing))]
     public bool HighlightSlice = true;
 
-    [PageStart("Colors")]
-    [PropertyDisplay("Pixel color")]
+    [PageStart("颜色")]
+    [PropertyDisplay("判定点颜色")]
     public Color PixelColor = Color.FromRGBA(0xE200FFFF);
 
-    [PropertyDisplay("Default ring color")]
+    [PropertyDisplay("默认圆环颜色")]
     public Color FallbackColor = Color.FromRGBA(0xFFFFFF80);
 
-    [PropertyDisplay("Ring color: rear")]
+    [PropertyDisplay("圆环颜色：背面")]
     public Color RearColor = Color.FromRGBA(0x35DC8BFF);
-    [PropertyDisplay("Ring color: flank")]
+    [PropertyDisplay("圆环颜色：侧面")]
     public Color FlankColor = Color.FromRGBA(0xCFC851FF);
-    [PropertyDisplay("Ring color: front")]
+    [PropertyDisplay("圆环颜色：正面")]
     public Color FrontColor = Color.FromRGBA(0xE60014FF);
 
-    [PropertyDisplay("Positional (imminent, correct)")]
+    [PropertyDisplay("身位（即将到来，正确）")]
     public Color PositionalGoodNow = Color.FromRGBA(0x35DC8BFF);
-    [PropertyDisplay("Positional (imminent, incorrect)")]
+    [PropertyDisplay("身位（即将到来，错误）")]
     public Color PositionalBadNow = Color.FromRGBA(0xE60014FF);
-    [PropertyDisplay("Positional (future, correct)")]
+    [PropertyDisplay("身位（稍后，正确）")]
     public Color PositionalGoodLater = Color.FromRGBA(0xFFFFFFFF);
-    [PropertyDisplay("Positional (future, incorrect)")]
+    [PropertyDisplay("身位（稍后，错误）")]
     public Color PositionalBadLater = Color.FromRGBA(0xCFC851FF);
 }

@@ -3,9 +3,9 @@
 [ConfigDisplay(Order = 0x182, Parent = typeof(EndwalkerConfig))]
 public class P8S2Config() : ConfigNode()
 {
-    [PropertyDisplay("Limitless desolation: tanks/healers use right side")]
+    [PropertyDisplay("无限荒芜：坦克/治疗走右侧")]
     public bool LimitlessDesolationTHRight = false;
 
-    [PropertyDisplay("High concept 1: long debuffs take S towers")]
+    [PropertyDisplay("高概念 1：长减益踩南塔")]
     public bool HC1LongGoS = true;
 }

@@ -25,7 +25,7 @@ public class BossModuleMainWindow : UIWindow
         var showZoneModule = ShowZoneModule();
         IsOpen = _mgr.Config.Enable && (_mgr.LoadedModules.Count > 0 || showZoneModule);
         ShowCloseButton = _mgr.DrawnModule != null && !showZoneModule;
-        WindowName = (showZoneModule ? $"Zone module ({_zmm.ActiveModule?.GetType().Name})" : _mgr.DrawnModule != null ? ModuleTitle(_mgr.DrawnModule) : "Loaded boss modules") + _windowID;
+        WindowName = (showZoneModule ? $"区域模块 ({_zmm.ActiveModule?.GetType().Name})" : _mgr.DrawnModule != null ? ModuleTitle(_mgr.DrawnModule) : "已加载的首领模块") + _windowID;
         Flags = ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse;
         if (_mgr.Config.TrishaMode)
             Flags |= ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoBackground;
@@ -58,7 +58,7 @@ public class BossModuleMainWindow : UIWindow
                 Service.Log($"[BMM] Failed to get boss name for {type}: {ex.Message}");
             }
             if (info.Incomplete)
-                title += " [WIP]";
+                title += " [未完成]";
         }
         return _titles[type] = title;
     }
@@ -117,14 +117,14 @@ public class BossModuleMainWindow : UIWindow
 
     public override void Draw()
     {
-        using (var popup = ImRaii.PopupModal("Radar close behavior##radar_close"))
+        using (var popup = ImRaii.PopupModal("雷达关闭行为##radar_close"))
             if (popup)
                 DrawRadarClosePopup();
 
         if (_showClosePopup)
         {
             _showClosePopup = false;
-            ImGui.OpenPopup("Radar close behavior##radar_close");
+            ImGui.OpenPopup("雷达关闭行为##radar_close");
         }
 
         if (ShowZoneModule())
@@ -168,22 +168,22 @@ public class BossModuleMainWindow : UIWindow
 
     private void DrawRadarClosePopup()
     {
-        ImGui.Text("What would you like to do?");
+        ImGui.Text("你想要执行哪项操作？");
 
-        if (ImGui.RadioButton("Hide the radar window", _beh == RadarCloseBehavior.DisableRadar))
+        if (ImGui.RadioButton("隐藏雷达窗口", _beh == RadarCloseBehavior.DisableRadar))
             _beh = RadarCloseBehavior.DisableRadar;
-        if (ImGui.RadioButton($"Disable the current module (currently: {_mgr.DrawnModule})", _beh == RadarCloseBehavior.DisableActiveModule))
+        if (ImGui.RadioButton($"禁用当前模块（当前：{_mgr.DrawnModule}）", _beh == RadarCloseBehavior.DisableActiveModule))
             _beh = RadarCloseBehavior.DisableActiveModule;
-        if (ImGui.RadioButton($"Disable the current category (currently: {_mgr.DrawnModule?.Info?.Category.ToString() ?? "unknown"})", _beh == RadarCloseBehavior.DisableActiveModuleCategory))
+        if (ImGui.RadioButton($"禁用当前分类（当前：{_mgr.DrawnModule?.Info?.Category.ToString() ?? "未知"}）", _beh == RadarCloseBehavior.DisableActiveModuleCategory))
             _beh = RadarCloseBehavior.DisableActiveModuleCategory;
 
         ImGui.Dummy(new(0, 15));
 
-        ImGui.Checkbox("Remember my choice", ref _rememberCloseChoice);
+        ImGui.Checkbox("记住我的选择", ref _rememberCloseChoice);
 
         ImGui.Dummy(new(0, 15));
 
-        if (ImGui.Button("OK"))
+        if (ImGui.Button("确定"))
         {
             if (_rememberCloseChoice)
             {
@@ -196,7 +196,7 @@ public class BossModuleMainWindow : UIWindow
             _rememberCloseChoice = false;
         }
         ImGui.SameLine();
-        if (ImGui.Button("Cancel"))
+        if (ImGui.Button("取消"))
         {
             _beh = default;
             _rememberCloseChoice = false;

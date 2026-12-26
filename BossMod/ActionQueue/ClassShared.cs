@@ -2,13 +2,13 @@ using BossMod.Data;
 
 namespace BossMod.ClassShared;
 
-[ConfigDisplay(Name = "Miscellaneous settings", Parent = typeof(ActionTweaksConfig), Order = -5)]
+[ConfigDisplay(Name = "杂项设置", Parent = typeof(ActionTweaksConfig), Order = -5)]
 public sealed class SharedActionsConfig : ConfigNode
 {
-    [PropertyDisplay("Align dash actions with camera direction (Lost Swift, Occult Featherfoot, etc)")]
+    [PropertyDisplay("使冲刺技能与镜头方向对齐（失落迅捷、秘术羽步等）")]
     public bool AlignDashToCamera = false;
 
-    [PropertyDisplay("Automatically complete QTEs", since: "7.5.8.9")]
+    [PropertyDisplay("自动完成 QTE", since: "7.5.8.9")]
     public bool AutoQTE = true;
 }
 

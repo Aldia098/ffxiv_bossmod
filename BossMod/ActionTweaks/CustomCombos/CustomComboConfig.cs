@@ -14,10 +14,10 @@ public sealed class SlotCombo
     public List<uint> Actions = []; // allowed base actions; empty = any
 }
 
-[ConfigDisplay(Name = "Custom combos", Parent = typeof(ActionTweaksConfig), Order = -5)]
+[ConfigDisplay(Name = "自定义连击", Parent = typeof(ActionTweaksConfig), Order = -5)]
 public sealed class CustomComboConfig : ConfigNode
 {
-    [PropertyDisplay("Enable custom combos", since: "7.5.8.20")]
+    [PropertyDisplay("启用自定义连击", since: "7.5.8.20")]
     public bool Enabled = false;
 
     public List<SlotCombo> Slots = [];
@@ -27,18 +27,18 @@ public sealed class CustomComboConfig : ConfigNode
 
     public override void DrawCustom(string? page, UITree tree, WorldState ws, RotationDatabase? db)
     {
-        UIMisc.SectionHeader("Combo hotbars");
-        if (ImGui.Checkbox("Enable combo hotbars", ref Hotbars.Enabled))
+        UIMisc.SectionHeader("连击热键栏");
+        if (ImGui.Checkbox("启用连击热键栏", ref Hotbars.Enabled))
             Modified.Fire();
         if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("Saves your hotbar layout on top of the normal ones while vbm is loaded.");
+            ImGui.SetTooltip("在 vbm 加载期间，将热键栏布局保存在普通热键栏之上。");
         using (ImRaii.Disabled(!Hotbars.Enabled))
         using (ImRaii.PushIndent())
         {
-            if (ImGui.Checkbox("Show vanilla layout", ref Hotbars.ShowVanilla))
+            if (ImGui.Checkbox("显示原始布局", ref Hotbars.ShowVanilla))
                 Modified.Fire();
             if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-                ImGui.SetTooltip("Hide the combo layout. Use this to edit your vanilla hotbars.");
+                ImGui.SetTooltip("隐藏连击布局。用于编辑原始热键栏。");
         }
     }
 }

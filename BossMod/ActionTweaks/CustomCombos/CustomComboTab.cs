@@ -10,7 +10,7 @@ namespace BossMod.ActionTweaks.CustomCombos;
 
 public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, SlotComboService slotCombos, ComboHotbarService hotbars)
 {
-    public const string Name = "Custom Combos";
+    public const string Name = "自定义连击";
 
     private const uint ColorBound = 0xff50c050;
     private const uint ColorDisabled = 0xff3070a0;
@@ -37,7 +37,7 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
         var player = ws.Party.Player();
         if (!ComboHotbarService.IsReady(m) || player == null)
         {
-            ImGui.TextUnformatted("Log in to set up your hotbars.");
+            ImGui.TextUnformatted("请登录后再设置热键栏。");
             return;
         }
         if (_bar >= m->Hotbars.Length)
@@ -45,7 +45,7 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
 
         UIMisc.HelpMarker(HelpText());
         ImGui.SameLine();
-        ImGui.TextUnformatted(m->PvPHotbarsActive ? "Showing your PvP hotbars" : "Showing your hotbars for the current job");
+        ImGui.TextUnformatted(m->PvPHotbarsActive ? "正在显示你的 PvP 热键栏" : "正在显示当前职业的热键栏");
         if (HotbarsOn)
             DrawPending();
 
@@ -73,7 +73,7 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
         }
         else
         {
-            ImGui.TextDisabled("Click a slot to set it up.");
+            ImGui.TextDisabled("点击栏位进行设置。");
         }
     }
 
@@ -87,9 +87,9 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
     {
         List<string> lines = [];
         if (HotbarsOn)
-            lines.Add("Combo hotbars: covered slots keep their own content, saved by vbm, on top of your normal hotbars. Use \"Show vanilla layout\" in the settings to edit the normal ones.");
+            lines.Add("连击热键栏：被覆盖的栏位会在普通热键栏之上保留由 vbm 保存的内容。可在设置中使用「显示原始布局」来编辑普通热键栏。");
         if (SlotCombosOn)
-            lines.Add("Preset binding: the slot turns into whatever the autorotation preset wants to use, out of the actions you allow for it.");
+            lines.Add("预设绑定：栏位会变成自动循环预设想要使用的技能，范围限于你为该栏位允许的技能。");
         return string.Join("\n\n", lines);
     }
 
@@ -98,11 +98,11 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
         var config = _config.Hotbars;
         if (config.Pending.Count > 0)
         {
-            ImGui.TextColored(ColorWarning, $"{config.Pending.Count} action(s) waiting to be added to your combo hotbars when you unlock them:");
+            ImGui.TextColored(ColorWarning, $"有 {config.Pending.Count} 个技能将在解锁后加入连击热键栏：");
             using (ImRaii.PushIndent())
                 foreach (var p in config.Pending)
                     ImGui.TextUnformatted(ComboHotbarService.SlotName(p.Type, p.Id));
-            if (ImGui.Button("Discard waiting actions"))
+            if (ImGui.Button("丢弃等待中的技能"))
             {
                 config.Pending.Clear();
                 _config.Modified.Fire();
@@ -112,7 +112,7 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
         {
             foreach (var msg in hotbars.Messages)
                 ImGui.TextColored(0xff4c4cff, msg);
-            if (ImGui.Button("Dismiss"))
+            if (ImGui.Button("关闭"))
                 hotbars.Messages.Clear();
         }
     }
@@ -120,8 +120,8 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
     private void DrawBarPicker(RaptureHotbarModule* m)
     {
         var normal = (uint)m->StandardHotbars.Length;
-        DrawBarButtons(m, "Hotbars", 0, normal);
-        DrawBarButtons(m, "Cross", normal, (uint)m->Hotbars.Length);
+        DrawBarButtons(m, "热键栏", 0, normal);
+        DrawBarButtons(m, "十字", normal, (uint)m->Hotbars.Length);
     }
 
     private void DrawBarButtons(RaptureHotbarModule* m, string label, uint from, uint to)
@@ -141,7 +141,7 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
                 _slot = null;
             }
             if (ImGui.IsItemHovered())
-                ImGui.SetTooltip($"{BarName(m, bar)}{(m->IsHotbarShared(bar) ? " (shared)" : "")}\n{BarSummary(bound, covered)}");
+                ImGui.SetTooltip($"{BarName(m, bar)}{(m->IsHotbarShared(bar) ? "（共享）" : "")}\n{BarSummary(bound, covered)}");
         }
     }
 
@@ -157,14 +157,14 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
     {
         List<string> parts = [];
         if (SlotCombosOn)
-            parts.Add($"{bound} bound to presets");
+            parts.Add($"{bound} 个已绑定预设");
         if (HotbarsOn)
-            parts.Add($"{covered} combo hotbar slots");
+            parts.Add($"{covered} 个连击热键栏栏位");
         return string.Join(", ", parts);
     }
 
     private static string BarName(RaptureHotbarModule* m, uint bar)
-        => ComboHotbarService.IsCrossBar(m, bar) ? $"Cross hotbar {bar - m->StandardHotbars.Length + 1}" : $"Hotbar {bar + 1}";
+        => ComboHotbarService.IsCrossBar(m, bar) ? $"十字热键栏 {bar - m->StandardHotbars.Length + 1}" : $"热键栏 {bar + 1}";
 
     private void DrawBarHeader(RaptureHotbarModule* m)
     {
@@ -173,7 +173,7 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
         if (m->IsHotbarShared(_bar))
         {
             ImGui.SameLine();
-            ImGui.TextDisabled("(shared)");
+            ImGui.TextDisabled("（共享）");
         }
         if (!HotbarsOn)
             return;
@@ -181,13 +181,13 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
         if (covered < ComboHotbarService.NumSlots(m, _bar))
         {
             ImGui.SameLine();
-            if (ImGui.Button("Cover all"))
+            if (ImGui.Button("全部覆盖"))
                 hotbars!.CoverBar(_bar);
         }
         if (covered > 0)
         {
             ImGui.SameLine();
-            if (ImGui.Button("Uncover all"))
+            if (ImGui.Button("全部取消覆盖"))
                 hotbars!.UncoverBar(_bar);
         }
     }
@@ -279,9 +279,9 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
         {
             var tooltip = ComboHotbarService.SlotName(s->CommandType, s->CommandId);
             if (covered)
-                tooltip += "\nCombo hotbar slot";
+                tooltip += "\n连击热键栏栏位";
             if (combo != null)
-                tooltip += $"\nBound to {combo.Preset}{(combo.Enabled ? "" : " (disabled)")}";
+                tooltip += $"\n已绑定到 {combo.Preset}{(combo.Enabled ? "" : "（已禁用）")}";
             ImGui.SetTooltip(tooltip);
         }
 
@@ -295,7 +295,7 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
     private bool DrawDetails(RaptureHotbarModule* m, uint slot, Actor player)
     {
         var s = m->Hotbars[(int)_bar].GetHotbarSlot(slot);
-        ImGui.TextUnformatted($"{BarName(m, _bar)}, slot {slot + 1}: {ComboHotbarService.SlotName(s->CommandType, s->CommandId)}");
+        ImGui.TextUnformatted($"{BarName(m, _bar)}，栏位 {slot + 1}：{ComboHotbarService.SlotName(s->CommandType, s->CommandId)}");
 
         if (HotbarsOn)
             DrawCoverage(m, slot);
@@ -305,12 +305,12 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
 
     private void DrawCoverage(RaptureHotbarModule* m, uint slot)
     {
-        UIMisc.SectionHeader("Combo hotbar");
+        UIMisc.SectionHeader("连击热键栏");
         var entry = _config.Hotbars.Find(ComboHotbarService.EffectiveJob(m, _bar), _bar, slot);
         ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted(entry != null ? $"Covered: {ComboHotbarService.SlotName(entry.Type, entry.Id)}" : "Not covered, shows your normal hotbar");
+        ImGui.TextUnformatted(entry != null ? $"已覆盖：{ComboHotbarService.SlotName(entry.Type, entry.Id)}" : "未覆盖，显示普通热键栏");
         ImGui.SameLine();
-        if (ImGui.Button(entry != null ? "Uncover" : "Cover"))
+        if (ImGui.Button(entry != null ? "取消覆盖" : "覆盖"))
         {
             if (entry != null)
                 hotbars!.UncoverSlot(_bar, slot);
@@ -330,21 +330,21 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
 
     private bool DrawBinding(RaptureHotbarModule* m, uint slot, RaptureHotbarModule.HotbarSlot* s, Actor player)
     {
-        UIMisc.SectionHeader("Preset binding");
+        UIMisc.SectionHeader("预设绑定");
         var job = ComboHotbarService.EffectiveJob(m, _bar);
         var combo = _config.Find(job, _bar, slot);
         var pvp = m->PvPHotbarsActive;
         var modified = false;
 
         ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted("Preset:");
+        ImGui.TextUnformatted("预设：");
         ImGui.SameLine();
         ImGui.SetNextItemWidth(250 * ImGuiHelpers.GlobalScale);
-        using (var presets = ImRaii.Combo("##preset", combo?.Preset ?? "<not bound>"))
+        using (var presets = ImRaii.Combo("##preset", combo?.Preset ?? "<未绑定>"))
         {
             if (presets)
             {
-                if (ImGui.Selectable("<not bound>", combo == null) && combo != null)
+                if (ImGui.Selectable("<未绑定>", combo == null) && combo != null)
                 {
                     _config.Slots.Remove(combo);
                     combo = null;
@@ -364,17 +364,17 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
             return modified;
 
         ImGui.SameLine();
-        modified |= ImGui.Checkbox("Enabled", ref combo.Enabled);
+        modified |= ImGui.Checkbox("启用", ref combo.Enabled);
 
         var res = slotCombos!.Resolve(combo);
         UIMisc.Image(res.Action != 0 ? Service.Texture?.GetFromGameIcon(CustomComboData.ActionIcon(res.Action)) : null, new(ImGui.GetFrameHeight()));
         ImGui.SameLine();
         ImGui.AlignTextToFramePadding();
-        ImGui.TextDisabled(res.Action != 0 ? $"Right now: {CustomComboData.ActionName(res.Action)}{(res.Target != null && res.Target.InstanceID != player.TargetID ? $" on {res.Target.Name}" : "")}" : "Right now: works as usual");
+        ImGui.TextDisabled(res.Action != 0 ? $"当前：{CustomComboData.ActionName(res.Action)}{(res.Target != null && res.Target.InstanceID != player.TargetID ? $" 对 {res.Target.Name}" : "")}" : "当前：按原样工作");
 
-        UIMisc.SectionHeader("Allowed actions");
+        UIMisc.SectionHeader("允许的技能");
         ImGui.SetNextItemWidth(250 * ImGuiHelpers.GlobalScale);
-        ImGui.InputTextWithHint("##search", "Search...", ref _actionSearch, 100);
+        ImGui.InputTextWithHint("##search", "搜索...", ref _actionSearch, 100);
 
         // both buttons only affect the actions matching the search
         var level = ws.Client.ClassJobLevel(player.Class);
@@ -386,7 +386,7 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
         ImGui.SameLine();
         using (ImRaii.Disabled(actions.All(a => combo.Actions.Contains(a.ID))))
         {
-            if (ImGui.Button("Tick all"))
+            if (ImGui.Button("全部勾选"))
             {
                 combo.Actions.AddRange(actions.Where(a => !combo.Actions.Contains(a.ID)).Select(a => a.ID));
                 modified = true;
@@ -395,7 +395,7 @@ public sealed unsafe class CustomComboTab(WorldState ws, RotationDatabase db, Sl
         ImGui.SameLine();
         using (ImRaii.Disabled(!actions.Any(a => combo.Actions.Contains(a.ID))))
         {
-            if (ImGui.Button("Untick all"))
+            if (ImGui.Button("全部取消"))
             {
                 combo.Actions.RemoveAll(id => actions.Any(a => a.ID == id));
                 modified = true;

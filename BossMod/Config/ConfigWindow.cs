@@ -8,7 +8,7 @@ public sealed class ConfigWindow : UIWindow, IMediatorSubscriber
 
     public MediatorService MediatorService { get; }
 
-    public ConfigWindow(ConfigUI root) : base("Boss Mod Settings", false, new(300, 300))
+    public ConfigWindow(ConfigUI root) : base("Boss Mod 设置", false, new(300, 300))
     {
         this.root = root;
         MediatorService = Service.Mediator;

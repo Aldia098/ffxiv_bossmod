@@ -1,35 +1,35 @@
 ﻿namespace BossMod.AI;
 
-[ConfigDisplay(Name = "AI Configuration", Order = 9, Group = "AI & Automation")]
+[ConfigDisplay(Name = "AI 配置", Order = 9, Group = "AI 与自动化")]
 public sealed class AIConfig : ConfigNode
 {
-    [PropertyDisplay("Enable")]
+    [PropertyDisplay("启用")]
     public bool Enabled = false;
 
     // ui settings
-    [PropertyDisplay("Show config window")]
+    [PropertyDisplay("显示配置窗口")]
     public bool DrawUI = true;
 
-    [PropertyDisplay("Focus target master")]
+    [PropertyDisplay("将队长设为焦点目标")]
     public bool FocusTargetMaster = false;
 
-    [PropertyDisplay("Distance to master")]
+    [PropertyDisplay("与队长的距离")]
     [PropertySlider(3, 25)]
     public float DistanceToMaster = 25f;
 
-    [PropertyDisplay("Follow master even if a boss module is active")]
+    [PropertyDisplay("即使首领模块已激活也跟随队长")]
     public bool FollowDuringBoss = false;
 
-    [PropertyDisplay("Disable movement")]
+    [PropertyDisplay("禁用移动")]
     public bool ForbidMovement = false;
 
-    [PropertyDisplay("Disable auto-target")]
+    [PropertyDisplay("禁用自动选目标")]
     public bool ForbidActions = false;
 
-    [PropertyDisplay("Move towards current target", since: "7.5.1.21")]
+    [PropertyDisplay("向当前目标移动", since: "7.5.1.21")]
     public bool GoalZoneFallback = true;
 
-    [PropertyDisplay("Print AI status changes to chat", since: "7.5.1.36")]
+    [PropertyDisplay("在聊天中提示 AI 状态变化", since: "7.5.1.36")]
     public bool ChatConfirmation = false;
 
     // defined here for DtrConfig migration

@@ -3,20 +3,20 @@
 [ConfigDisplay(Order = 0x210, Parent = typeof(StormbloodConfig))]
 public class UWUConfig() : ConfigNode()
 {
-    [PropertyDisplay("Beyond Limits puddle assignments")]
-    [GroupDetails(["Garuda", "Ifrit", "Titan"])]
+    [PropertyDisplay("超越极限水坑分配")]
+    [GroupDetails(["迦楼罗", "伊弗利特", "泰坦"])]
     [GroupPreset("H1 -> R2 -> M1", [-1, -1, 0, -1, 2, -1, -1, 1])]
     public GroupAssignment3 BeyondLimits = new() { Assignments = [-1, -1, 0, -1, 2, -1, -1, 1] };
 
-    [PropertyDisplay("P1: Thermal Low cleanse order")]
+    [PropertyDisplay("P1：低温净化顺序")]
     [GroupDetails(["1", "2", "3"])]
     [GroupPreset("M1 -> M2 -> OT", [-1, 2, -1, -1, 0, 1, -1, -1])]
     public GroupAssignment3 P1Friction = new() { Assignments = [-1, 2, -1, -1, 0, 1, -1, -1] };
 
-    [PropertyDisplay("P1: Show hints for fast awaken (during Friction)")]
+    [PropertyDisplay("P1：显示快速觉醒提示（摩擦期间）")]
     public bool P1FastAwaken = false;
 
-    [PropertyDisplay("Titan gaols priorities (close < far)")]
+    [PropertyDisplay("泰坦岩牢优先级（近 < 远）")]
     [GroupDetails(["0", "1", "2", "3", "4", "5", "6", "7"])]
     public GroupAssignmentUnique P3GaolPriorities = GroupAssignmentUnique.Default();
 }

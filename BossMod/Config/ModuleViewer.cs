@@ -54,18 +54,18 @@ public sealed class ModuleViewer : IDisposable
         Customize(BossModuleInfo.Expansion.Shadowbringers, 61878, exVersion.GetRow(3).Name);
         Customize(BossModuleInfo.Expansion.Endwalker, 61879, exVersion.GetRow(4).Name);
         Customize(BossModuleInfo.Expansion.Dawntrail, 61880, exVersion.GetRow(5).Name);
-        Customize(BossModuleInfo.Expansion.Global, 61875, "Global");
+        Customize(BossModuleInfo.Expansion.Global, 61875, "全局");
 
         var contentType = Service.LuminaSheet<ContentType>();
-        Customize(BossModuleInfo.Category.Uncategorized, contentType.GetRow(1), "Uncategorized");
+        Customize(BossModuleInfo.Category.Uncategorized, contentType.GetRow(1), "未分类");
         Customize(BossModuleInfo.Category.Dungeon, contentType.GetRow(2));
-        Customize(BossModuleInfo.Category.Trial, contentType.GetRow(4), "Normal Trials");
-        Customize(BossModuleInfo.Category.Extreme, contentType.GetRow(4), "Extreme Trials");
-        Customize(BossModuleInfo.Category.Raid, contentType.GetRow(5), "Normal Raids");
-        Customize(BossModuleInfo.Category.Savage, contentType.GetRow(5), "Savage Raids");
-        Customize(BossModuleInfo.Category.Ultimate, contentType.GetRow(28), "Ultimate Raids");
-        Customize(BossModuleInfo.Category.Unreal, contentType.GetRow(4), "Unreal Trials");
-        Customize(BossModuleInfo.Category.Alliance, contentType.GetRow(5), "Alliance Raids");
+        Customize(BossModuleInfo.Category.Trial, contentType.GetRow(4), "讨伐战");
+        Customize(BossModuleInfo.Category.Extreme, contentType.GetRow(4), "歼殛战");
+        Customize(BossModuleInfo.Category.Raid, contentType.GetRow(5), "大型任务");
+        Customize(BossModuleInfo.Category.Savage, contentType.GetRow(5), "零式任务");
+        Customize(BossModuleInfo.Category.Ultimate, contentType.GetRow(28), "绝境战");
+        Customize(BossModuleInfo.Category.Unreal, contentType.GetRow(4), "幻巧战");
+        Customize(BossModuleInfo.Category.Alliance, contentType.GetRow(5), "团队任务");
         Customize(BossModuleInfo.Category.Chaotic, contentType.GetRow(37));
         Customize(BossModuleInfo.Category.PVP, contentType.GetRow(6));
         Customize(BossModuleInfo.Category.Quest, contentType.GetRow(7));
@@ -73,10 +73,10 @@ public sealed class ModuleViewer : IDisposable
         Customize(BossModuleInfo.Category.TreasureHunt, contentType.GetRow(9));
         Customize(BossModuleInfo.Category.GoldSaucer, contentType.GetRow(19));
         Customize(BossModuleInfo.Category.DeepDungeon, contentType.GetRow(21));
-        Customize(BossModuleInfo.Category.Quantum, contentType.GetRow(21), "Quantum");
-        Customize(BossModuleInfo.Category.Variant, contentType.GetRow(30), "Variant Dungeons");
-        Customize(BossModuleInfo.Category.Criterion, contentType.GetRow(30), "Criterion Dungeons");
-        Customize(BossModuleInfo.Category.HallOfTheNovice, contentType.GetRow(20), "Hall of the Novice");
+        Customize(BossModuleInfo.Category.Quantum, contentType.GetRow(21), "量子");
+        Customize(BossModuleInfo.Category.Variant, contentType.GetRow(30), "多变迷宫");
+        Customize(BossModuleInfo.Category.Criterion, contentType.GetRow(30), "异闻迷宫");
+        Customize(BossModuleInfo.Category.HallOfTheNovice, contentType.GetRow(20), "初心者学堂");
 
         var playStyle = Service.LuminaSheet<CharaCardPlayStyle>();
         Customize(BossModuleInfo.Category.Foray, playStyle.GetRow(6));
@@ -152,7 +152,7 @@ public sealed class ModuleViewer : IDisposable
     private void DrawFilters()
     {
         ImGui.AlignTextToFramePadding();
-        ImGui.Text("Search:");
+        ImGui.Text("搜索：");
         ImGui.SameLine();
         ImGui.SetNextItemWidth(-1);
         DrawSearchBar();
@@ -160,8 +160,8 @@ public sealed class ModuleViewer : IDisposable
 
         using (ImRaii.Child("##belowsearch"))
         {
-            DrawFiltersTable("Expansion", DrawExpansionFilters);
-            DrawFiltersTable("Category", DrawContentTypeFilters);
+            DrawFiltersTable("资料片", DrawExpansionFilters);
+            DrawFiltersTable("分类", DrawContentTypeFilters);
         }
     }
 
@@ -176,12 +176,12 @@ public sealed class ModuleViewer : IDisposable
 
     private void DrawSearchBar()
     {
-        ImGui.InputTextWithHint("##search", "e.g. \"Ultimate\"", ref _searchText, 100);
+        ImGui.InputTextWithHint("##search", "例如「绝境战」", ref _searchText, 100);
 
         if (ImGui.IsItemHovered() && !ImGui.IsItemFocused())
         {
             ImGui.BeginTooltip();
-            ImGui.Text("Type here to search for any specific instance by its respective title.");
+            ImGui.Text("在此输入标题以搜索特定副本。");
             ImGui.EndTooltip();
         }
     }
@@ -202,11 +202,11 @@ public sealed class ModuleViewer : IDisposable
                 shiftRmb: () => ToggleFocus(ref _filterExpansions, bit),
                 context: () =>
                 {
-                    if (ImGui.MenuItem($"Hide expansion", "LMB", selected: _filterExpansions[bit]))
+                    if (ImGui.MenuItem($"隐藏该资料片", "左键", selected: _filterExpansions[bit]))
                         _filterExpansions.Toggle(bit);
 
                     var isFocused = _filterExpansions == ~BitMask.Build(bit);
-                    if (ImGui.MenuItem($"Hide other expansions", "Shift + RMB", selected: isFocused))
+                    if (ImGui.MenuItem($"隐藏其他资料片", "Shift + 右键", selected: isFocused))
                         ToggleFocus(ref _filterExpansions, bit);
                 }
             );
@@ -233,16 +233,16 @@ public sealed class ModuleViewer : IDisposable
                 shiftRmb: () => ToggleFocus(ref _filterCategories, bit),
                 context: () =>
                 {
-                    if (ImGui.MenuItem($"Hide category", "LMB", selected: _filterCategories[bit]))
+                    if (ImGui.MenuItem($"隐藏该分类", "左键", selected: _filterCategories[bit]))
                         _filterCategories.Toggle(bit);
 
                     var isFocused = _filterCategories == ~BitMask.Build(bit);
-                    if (ImGui.MenuItem($"Hide other categories", "Shift + RMB", selected: isFocused))
+                    if (ImGui.MenuItem($"隐藏其他分类", "Shift + 右键", selected: isFocused))
                         ToggleFocus(ref _filterCategories, bit);
 
                     ImGui.Separator();
 
-                    if (ImGui.MenuItem("Disable all modules in this category", "", isDisabledCategory))
+                    if (ImGui.MenuItem("禁用此分类下的全部模块", "", isDisabledCategory))
                     {
                         modified = true;
                         if (isDisabledCategory)
@@ -306,7 +306,7 @@ public sealed class ModuleViewer : IDisposable
         }
 
         if (ImGui.IsItemHovered() && disabled)
-            ImGui.SetTooltip("All modules in this category are disabled. Individual module settings are ignored.");
+            ImGui.SetTooltip("此分类下的全部模块均已禁用。单个模块的设置将被忽略。");
         if (ImGui.IsItemClicked())
             click?.Invoke();
         if (ImGui.IsItemClicked(ImGuiMouseButton.Right) && shift)
@@ -350,7 +350,7 @@ public sealed class ModuleViewer : IDisposable
                     ImGui.TableNextColumn();
 
                     var wipCount = group.Modules.Count(m => m.Info.Incomplete);
-                    var groupLabel = wipCount > 0 ? $"{group.Info.Name} ({wipCount} WIP)" : group.Info.Name;
+                    var groupLabel = wipCount > 0 ? $"{group.Info.Name}（{wipCount} 个未完成）" : group.Info.Name;
                     foreach (var ng in tree.Node($"{groupLabel}###{i}/{j}/{group.Info.Id}", false, wipCount > 0 ? UIMisc.ColorWarning : 0xffffffff))
                     {
                         foreach (var mod in group.Modules)
@@ -362,7 +362,7 @@ public sealed class ModuleViewer : IDisposable
                             using (ImRaii.PushColor(ImGuiCol.Text, statusColor))
                                 UIMisc.IconText(mod.Info.Incomplete ? FontAwesomeIcon.Wrench : FontAwesomeIcon.CheckCircle);
                             if (ImGui.IsItemHovered())
-                                ImGui.SetTooltip(mod.Info.Incomplete ? "WIP: some mechanics may be missing or wrong. Only loaded with \"Allow WIP modules\" enabled." : "Complete");
+                                ImGui.SetTooltip(mod.Info.Incomplete ? "未完成：部分机制可能缺失或错误。仅在启用「允许未完成（WIP）模块」时加载。" : "已完成");
                             ImGui.SameLine();
                             if (ImGui.Checkbox($"###enabled{mod.Info.ModuleType}", ref isEnabled))
                             {
@@ -391,7 +391,7 @@ public sealed class ModuleViewer : IDisposable
                             if (mod.Info.PlanLevel > 0)
                             {
                                 ImGui.SameLine();
-                                UIMisc.Badge($"CD plans L{mod.Info.PlanLevel}", UIMisc.ColorInfo);
+                                UIMisc.Badge($"冷却规划 L{mod.Info.PlanLevel}", UIMisc.ColorInfo);
                             }
 
                             using (var popup = ImRaii.Popup($"{mod.Info.ModuleType.FullName}_popup"))
@@ -430,10 +430,10 @@ public sealed class ModuleViewer : IDisposable
                 groupId |= module.GroupID;
                 var mcRow = Service.LuminaRow<ContentFinderCondition>(module.GroupID)!.Value;
                 var mcSort = uint.Parse(mcRow.ShortCode.ToString().AsSpan(3), CultureInfo.InvariantCulture); // 'aozNNN'
-                var mcName = $"Stage {mcSort}: {FixCase(mcRow.Name)}";
+                var mcName = $"第 {mcSort} 战：{FixCase(mcRow.Name)}";
                 return (new(mcName, groupId, mcSort), new(module, BNpcName(module.NameID), module.SortOrder));
             case BossModuleInfo.GroupType.RemovedUnreal:
-                return (new("Removed Content", groupId, groupId), new(module, BNpcName(module.NameID), module.SortOrder));
+                return (new("已移除内容", groupId, groupId), new(module, BNpcName(module.NameID), module.SortOrder));
             case BossModuleInfo.GroupType.Quest:
                 var questRow = Service.LuminaRow<Quest>(module.GroupID)!.Value;
                 groupId |= questRow.JournalGenre.RowId;
@@ -441,35 +441,35 @@ public sealed class ModuleViewer : IDisposable
                 return (new(questCategoryName, groupId, groupId), new(module, $"{questRow.Name}: {BNpcName(module.NameID)}", module.SortOrder));
             case BossModuleInfo.GroupType.Fate:
                 var fateRow = Service.LuminaRow<Fate>(module.GroupID)!.Value;
-                return (new($"{module.Expansion.ShortName()} FATE", groupId, groupId, _iconFATE), new(module, $"{fateRow.Name}: {BNpcName(module.NameID)}", module.SortOrder));
+                return (new($"{module.Expansion.ShortName()} 危命任务", groupId, groupId, _iconFATE), new(module, $"{fateRow.Name}: {BNpcName(module.NameID)}", module.SortOrder));
             case BossModuleInfo.GroupType.Hunt:
                 groupId |= module.GroupID;
-                return (new($"{module.Expansion.ShortName()} Hunt {(BossModuleInfo.HuntRank)module.GroupID}", groupId, groupId, _iconHunt), new(module, BNpcName(module.NameID), module.SortOrder));
+                return (new($"{module.Expansion.ShortName()} 狩猎 {(BossModuleInfo.HuntRank)module.GroupID}", groupId, groupId, _iconHunt), new(module, BNpcName(module.NameID), module.SortOrder));
             case BossModuleInfo.GroupType.BozjaCE:
                 groupId |= module.GroupID;
-                var ceName = $"{FixCase(Service.LuminaRow<ContentFinderCondition>(module.GroupID)!.Value.Name)} CE";
+                var ceName = $"{FixCase(Service.LuminaRow<ContentFinderCondition>(module.GroupID)!.Value.Name)} 紧急遭遇战";
                 return (new(ceName, groupId, groupId), new(module, Service.LuminaRow<DynamicEvent>(module.NameID)!.Value.Name.ToString(), module.SortOrder));
             case BossModuleInfo.GroupType.BozjaDuel:
                 groupId |= module.GroupID;
-                var duelName = $"{FixCase(Service.LuminaRow<ContentFinderCondition>(module.GroupID)!.Value.Name)} Duel";
+                var duelName = $"{FixCase(Service.LuminaRow<ContentFinderCondition>(module.GroupID)!.Value.Name)} 决斗";
                 return (new(duelName, groupId, groupId), new(module, Service.LuminaRow<DynamicEvent>(module.NameID)!.Value.Name.ToString(), module.SortOrder));
             case BossModuleInfo.GroupType.EurekaNM:
                 groupId |= module.GroupID;
                 var nmName = FixCase(Service.LuminaRow<ContentFinderCondition>(module.GroupID)!.Value.Name);
                 return (new(nmName, groupId, groupId), new(module, Service.LuminaRow<Fate>(module.NameID)!.Value.Name.ToString(), module.SortOrder));
             case BossModuleInfo.GroupType.GoldSaucer:
-                return (new("Gold Saucer", groupId, groupId), new(module, $"{Service.LuminaRow<GoldSaucerTextData>(module.GroupID)?.Text}: {BNpcName(module.NameID)}", module.SortOrder));
+                return (new("金碟游乐场", groupId, groupId), new(module, $"{Service.LuminaRow<GoldSaucerTextData>(module.GroupID)?.Text}: {BNpcName(module.NameID)}", module.SortOrder));
             default:
-                return (new("Uncategorized", groupId, groupId), new(module, BNpcName(module.NameID), module.SortOrder));
+                return (new("未分类", groupId, groupId), new(module, BNpcName(module.NameID), module.SortOrder));
         }
     }
 
     private string ModuleHelpText(ModuleInfo info)
     {
         var sb = new StringBuilder();
-        sb.AppendLine(CultureInfo.CurrentCulture, $"Cooldown planning: {(info.Info.PlanLevel > 0 ? $"L{info.Info.PlanLevel}" : "not supported")}");
+        sb.AppendLine(CultureInfo.CurrentCulture, $"冷却规划：{(info.Info.PlanLevel > 0 ? $"L{info.Info.PlanLevel}" : "不支持")}");
         if (info.Info.Contributors.Length > 0)
-            sb.AppendLine(CultureInfo.CurrentCulture, $"Contributors: {info.Info.Contributors}");
+            sb.AppendLine(CultureInfo.CurrentCulture, $"贡献者：{info.Info.Contributors}");
         return sb.ToString();
     }
 
@@ -480,14 +480,14 @@ public sealed class ModuleViewer : IDisposable
 
         var mplans = _planDB.Plans.GetOrAdd(info.ModuleType);
 
-        if (ImGui.Selectable("Export..."))
+        if (ImGui.Selectable("导出..."))
             _ = new MultiExport(mplans);
 
         foreach (var (cls, plans) in mplans)
         {
             foreach (var plan in plans.Plans)
             {
-                if (ImGui.Selectable($"Edit {cls} '{plan.Name}' ({plan.Guid})"))
+                if (ImGui.Selectable($"编辑 {cls}「{plan.Name}」（{plan.Guid}）"))
                 {
                     UIPlanDatabaseEditor.StartPlanEditor(_planDB, plan);
                 }
@@ -497,12 +497,12 @@ public sealed class ModuleViewer : IDisposable
         if (Service.IsMock)
         {
             foreach (var cls in supportedClasses)
-                if (ImGui.Selectable($"New plan for {cls}..."))
+                if (ImGui.Selectable($"为 {cls} 新建规划..."))
                     CreateForClass(info, mplans, cls);
         }
         else if (_ws.Party.Player() is { } player)
         {
-            if (ImGui.Selectable($"New plan for {player.Class}..."))
+            if (ImGui.Selectable($"为 {player.Class} 新建规划..."))
                 CreateForClass(info, mplans, player.Class);
         }
     }
@@ -510,7 +510,7 @@ public sealed class ModuleViewer : IDisposable
     private void CreateForClass(BossModuleRegistry.Info info, Dictionary<Class, PlanDatabase.PlanList> mplans, Class cls)
     {
         var plans = mplans.GetOrAdd(cls);
-        var plan = new Plan($"New {plans.Plans.Count + 1}", info.ModuleType) { Guid = Guid.NewGuid().ToString(), Class = cls, Level = info.PlanLevel };
+        var plan = new Plan($"新建 {plans.Plans.Count + 1}", info.ModuleType) { Guid = Guid.NewGuid().ToString(), Class = cls, Level = info.PlanLevel };
 
         plan.Targeting.Add(new(new StrategyValueTrack())
         {

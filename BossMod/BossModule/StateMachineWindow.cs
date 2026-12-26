@@ -7,7 +7,7 @@ public class StateMachineWindow : UIWindow
     private readonly Timeline _timeline = new();
     private readonly ColumnStateMachineTree _col;
 
-    public StateMachineWindow(BossModule module) : base($"{module.GetType().Name} timeline", true, new(600, 600))
+    public StateMachineWindow(BossModule module) : base($"{module.GetType().Name} 时间轴", true, new(600, 600))
     {
         _col = _timeline.Columns.Add(new ColumnStateMachineTree(_timeline, new(module.StateMachine), module.StateMachine));
         _timeline.MaxTime = _col.Tree.TotalMaxTime;
@@ -15,11 +15,11 @@ public class StateMachineWindow : UIWindow
 
     public override void Draw()
     {
-        if (ImGui.CollapsingHeader("Settings"))
+        if (ImGui.CollapsingHeader("设置"))
         {
-            ImGui.Checkbox("Draw unnamed nodes", ref _col.DrawUnnamedNodes);
-            ImGui.Checkbox("Draw tankbuster nodes only", ref _col.DrawTankbusterNodesOnly);
-            ImGui.Checkbox("Draw raidwide nodes only", ref _col.DrawRaidwideNodesOnly);
+            ImGui.Checkbox("绘制未命名节点", ref _col.DrawUnnamedNodes);
+            ImGui.Checkbox("仅绘制死刑节点", ref _col.DrawTankbusterNodesOnly);
+            ImGui.Checkbox("仅绘制全体伤害节点", ref _col.DrawRaidwideNodesOnly);
         }
 
         _timeline.CurrentTime = null;

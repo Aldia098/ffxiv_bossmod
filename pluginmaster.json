@@ -1,0 +1,26 @@
+[
+  {
+    "Author": "veyn",
+    "Name": "Boss Mod (中文版)",
+    "Punchline": "再也不会在团队机制上翻车",
+    "Description": "一套用于简化首领战的实用工具：雷达、机制提示、自动循环、冷却规划与 AI 自动走位。",
+    "InternalName": "BossMod",
+    "AssemblyVersion": "7.5.8.29",
+    "RepoUrl": "https://github.com/Aldia098/ffxiv_bossmod",
+    "ApplicableVersion": "any",
+    "DalamudApiLevel": 15,
+    "IsHide": false,
+    "IsTestingExclusive": false,
+    "DownloadCount": 0,
+    "LastUpdate": 0,
+    "DownloadLinkInstall": "https://github.com/Aldia098/ffxiv_bossmod/releases/latest/download/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/Aldia098/ffxiv_bossmod/releases/latest/download/latest.zip",
+    "DownloadLinkTesting": "https://github.com/Aldia098/ffxiv_bossmod/releases/latest/download/latest.zip",
+    "IconUrl": "https://raw.githubusercontent.com/Aldia098/ffxiv_bossmod/master/Data/icon.png",
+    "ImageUrls": [
+      "https://raw.githubusercontent.com/Aldia098/ffxiv_bossmod/master/Data/image1.png",
+      "https://raw.githubusercontent.com/Aldia098/ffxiv_bossmod/master/Data/image2.png",
+      "https://raw.githubusercontent.com/Aldia098/ffxiv_bossmod/master/Data/image3.png"
+    ]
+  }
+]

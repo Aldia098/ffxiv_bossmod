@@ -8,7 +8,7 @@ namespace BossMod.AI;
 
 internal sealed class AIWindow : UIWindow, IMediatorSubscriber
 {
-    private const string _windowID = "Multibox settings###AI";
+    private const string _windowID = "多开设置###AI";
 
     public MediatorService MediatorService { get; }
 
@@ -51,14 +51,14 @@ internal sealed class AIWindow : UIWindow, IMediatorSubscriber
     public override void Draw()
     {
         ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted("Follow");
+        ImGui.TextUnformatted("跟随");
         ImGui.SameLine();
         ImGui.SetNextItemWidth(180 * ImGuiHelpers.GlobalScale);
-        using (var leaderCombo = ImRaii.Combo("###follow", _masterSlot == -1 ? "<disabled>" : $"#{_masterSlot} {_manager.WorldState.Party[_masterSlot]?.Name ?? "<unknown>"}"))
+        using (var leaderCombo = ImRaii.Combo("###follow", _masterSlot == -1 ? "<已禁用>" : $"#{_masterSlot} {_manager.WorldState.Party[_masterSlot]?.Name ?? "<未知>"}"))
         {
             if (leaderCombo)
             {
-                if (ImGui.Selectable("<disabled>", _masterSlot == -1))
+                if (ImGui.Selectable("<已禁用>", _masterSlot == -1))
                     SetSlot(-1);
                 foreach (var (i, p) in _manager.WorldState.Party.WithSlot(true))
                     if (ImGui.Selectable(p.Name, _masterSlot == i))
@@ -66,13 +66,13 @@ internal sealed class AIWindow : UIWindow, IMediatorSubscriber
             }
         }
 
-        if (DrawSwitch("Movement", "move", !_config.ForbidMovement))
+        if (DrawSwitch("移动", "move", !_config.ForbidMovement))
         {
             _config.ForbidMovement ^= true;
             _config.Modified.Fire();
         }
         ImGui.SameLine();
-        if (DrawSwitch("Auto-target", "target", !_config.ForbidActions))
+        if (DrawSwitch("自动选目标", "target", !_config.ForbidActions))
         {
             _config.ForbidActions ^= true;
             _config.Modified.Fire();
@@ -82,7 +82,7 @@ internal sealed class AIWindow : UIWindow, IMediatorSubscriber
     }
 
     private static bool DrawSwitch(string label, string id, bool on)
-        => UIMisc.ToggleButton($"{label}: {(on ? "on" : "off")}###{id}", true, on ? UIMisc.ColorActive : 0xff000080);
+        => UIMisc.ToggleButton($"{label}：{(on ? "开" : "关")}###{id}", true, on ? UIMisc.ColorActive : 0xff000080);
 
     private void DrawStatus()
     {
@@ -92,24 +92,24 @@ internal sealed class AIWindow : UIWindow, IMediatorSubscriber
 
         List<(string text, uint color)> status = [];
         if (!_config.Enabled)
-            status.Add(("Not following", ImGui.GetColorU32(ImGuiCol.TextDisabled)));
+            status.Add(("未跟随", ImGui.GetColorU32(ImGuiCol.TextDisabled)));
         else if (_masterSlot >= 0 && _manager.WorldState.Party[_masterSlot] is { } master && master != player)
-            status.Add(($"Following {master.Name} ({(master.Position - player.Position).Length():f0}y)", UIMisc.ColorInfo));
+            status.Add(($"正在跟随 {master.Name}（{(master.Position - player.Position).Length():f0}米）", UIMisc.ColorInfo));
 
         var hints = _manager.Hints;
         var now = _manager.WorldState.CurrentTime;
         if (hints.ForbiddenZones.Any(z => z.activation <= now.AddSeconds(1) && z.shape.Check(player.Position)))
-            status.Add(("In danger", UIMisc.ColorDanger));
+            status.Add(("处于危险中", UIMisc.ColorDanger));
         else if (hints.ForbiddenZones.Count > 0)
-            status.Add(($"Avoiding {hints.ForbiddenZones.Count} AOE{(hints.ForbiddenZones.Count > 1 ? "s" : "")}", UIMisc.ColorWarning));
+            status.Add(($"正在躲避 {hints.ForbiddenZones.Count} 个范围伤害", UIMisc.ColorWarning));
         if (hints.ForcedMovement != null)
-            status.Add(("Forced movement", UIMisc.ColorWarning));
+            status.Add(("强制移动", UIMisc.ColorWarning));
         if (hints.GoalZones.Count > 0)
-            status.Add(($"{hints.GoalZones.Count} goal zone{(hints.GoalZones.Count > 1 ? "s" : "")}", UIMisc.ColorGood));
+            status.Add(($"{hints.GoalZones.Count} 个目标区域", UIMisc.ColorGood));
 
         if (status.Count == 0)
         {
-            ImGui.TextDisabled("Idle");
+            ImGui.TextDisabled("空闲");
             return;
         }
         for (var i = 0; i < status.Count; ++i)

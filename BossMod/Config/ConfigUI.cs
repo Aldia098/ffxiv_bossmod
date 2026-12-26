@@ -54,10 +54,10 @@ public sealed partial class ConfigUI : IDisposable
         _presets = new(rotationDB);
         _rotationDB = rotationDB;
 
-        _tabs.Add("About", _about.Draw);
-        _tabs.Add("Settings", DrawSettings);
-        _tabs.Add("Supported Bosses", () => _mv.Draw(_tree, _ws));
-        _tabs.Add("Autorotation Presets", () => _presets?.Draw());
+        _tabs.Add("关于", _about.Draw);
+        _tabs.Add("设置", DrawSettings);
+        _tabs.Add("支持的首领", () => _mv.Draw(_tree, _ws));
+        _tabs.Add("自动循环预设", () => _presets?.Draw());
         foreach (var t in combosTab)
             _tabs.Add(ActionTweaks.CustomCombos.CustomComboTab.Name, t.Draw, () => t.Visible);
 
@@ -116,13 +116,13 @@ public sealed partial class ConfigUI : IDisposable
 
     public void ShowPreset(string name)
     {
-        ShowTab("Autorotation Presets");
+        ShowTab("自动循环预设");
         _presets?.SelectPresetByName(name);
     }
 
     public void OpenConfigNode(Type configType)
     {
-        ShowTab("Settings");
+        ShowTab("设置");
         if (FindNode(_roots, configType) is not { } node)
             return;
 
@@ -148,7 +148,7 @@ public sealed partial class ConfigUI : IDisposable
         _tabs.Draw();
     }
 
-    private static readonly string[] _groupOrder = ["General", "Radar & Modules", "Autorotation", "AI & Automation"];
+    private static readonly string[] _groupOrder = ["常规", "雷达与模块", "自动循环", "AI 与自动化"];
 
     private string _searchText = "";
     private UINode? _selectedRoot;
@@ -162,12 +162,12 @@ public sealed partial class ConfigUI : IDisposable
     private void DrawSettings()
     {
         ImGui.SetNextItemWidth(300 * ImGuiHelpers.GlobalScale);
-        if (ImGui.InputTextEx("###settings-search", "Search for a setting...", ref _searchText))
+        if (ImGui.InputTextEx("###settings-search", "搜索设置项...", ref _searchText))
             FilterNodes();
 
         ImGui.SameLine();
         using (ImRaii.Disabled(_searchText.Length == 0))
-            if (ImGui.Button("Clear"))
+            if (ImGui.Button("清除"))
                 ClearSearch();
 
         using (var categories = ImRaii.Child("##categories", new(230 * ImGuiHelpers.GlobalScale, -1), true))
@@ -217,7 +217,7 @@ public sealed partial class ConfigUI : IDisposable
         }
     }
 
-    private static string RootGroup(UINode node) => node.Group.Length > 0 ? node.Group : "Other";
+    private static string RootGroup(UINode node) => node.Group.Length > 0 ? node.Group : "其他";
     private static bool IsHeader(UINode node) => node.Pages.Count > 0 || node.Parent == null && node.Children.Count > 0;
     private static string PageKey(UINode node, string page) => $"{string.Join('/', node.Path)}#{page}";
     private static string SectionKey(UINode child) => child.Parent != null && child.Group.Length > 0 ? $"{string.Join('/', child.Parent.Path)}#group:{child.Group}" : PageKey(child, "");
@@ -226,7 +226,7 @@ public sealed partial class ConfigUI : IDisposable
     {
         List<(string key, string label, Action draw)> res = [];
         if (root.HasGeneral)
-            res.Add((PageKey(root, ""), "General", () => DrawNode(root.Node, _root, _tree, _ws, _rotationDB, page: "")));
+            res.Add((PageKey(root, ""), "常规", () => DrawNode(root.Node, _root, _tree, _ws, _rotationDB, page: "")));
         foreach (var p in root.Pages)
             res.Add((PageKey(root, p), p, () => DrawNode(root.Node, _root, _tree, _ws, _rotationDB, page: p)));
 
@@ -476,7 +476,7 @@ public sealed partial class ConfigUI : IDisposable
         }
 
         var defaultValue = defaults != null ? field.GetValue(defaults) : null;
-        if (ImGui.MenuItem("Reset to default", "", false, defaults != null && !Equals(defaultValue, value)))
+        if (ImGui.MenuItem("恢复默认", "", false, defaults != null && !Equals(defaultValue, value)))
         {
             field.SetValue(node, defaultValue);
             node.Modified.Fire();
@@ -506,10 +506,10 @@ public sealed partial class ConfigUI : IDisposable
             ImGui.Spacing();
             ImGui.TextDisabled(g.Key switch
             {
-                null => "Other",
-                BossModuleInfo.Category.Raid => "Normal Raids",
-                BossModuleInfo.Category.Trial => "Trials",
-                BossModuleInfo.Category.Dungeon => "Dungeons",
+                null => "其他",
+                BossModuleInfo.Category.Raid => "大型任务",
+                BossModuleInfo.Category.Trial => "讨伐战",
+                BossModuleInfo.Category.Dungeon => "迷宫",
                 { } c => c.ToString()
             });
             DrawNodes([.. g.OrderBy(n => n.DisplayName)]);
@@ -547,7 +547,7 @@ public sealed partial class ConfigUI : IDisposable
             if (!duplicates.Contains(n.DisplayName) || n.DisplayName == n.Name)
                 return n.DisplayName ?? n.Name;
             var phase = PhaseRegex().Match(n.Name);
-            return phase.Success ? $"{n.DisplayName} - Phase {phase.Groups[1].Value}" : $"{n.DisplayName} [{n.Name}]";
+            return phase.Success ? $"{n.DisplayName} - 阶段 {phase.Groups[1].Value}" : $"{n.DisplayName} [{n.Name}]";
         }
         foreach (var n in nodes.Where(n => MatchesFilter(n.Path)))
         {
@@ -801,7 +801,7 @@ public sealed partial class ConfigUI : IDisposable
                 ImGui.TextUnformatted(help);
                 ImGui.Separator();
             }
-            ImGui.TextUnformatted("Click to select a preset");
+            ImGui.TextUnformatted("点击以选择预设");
             ImGui.EndTooltip();
         }
         ImGui.SameLine();
@@ -880,7 +880,7 @@ public sealed partial class ConfigUI : IDisposable
                 }
                 ImGui.TableNextColumn();
                 if (c < 0)
-                    ImGui.TextDisabled("Unassigned");
+                    ImGui.TextDisabled("未分配");
                 else
                     ImGui.TextWrapped(group.Names[c]);
             }

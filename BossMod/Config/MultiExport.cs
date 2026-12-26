@@ -7,7 +7,7 @@ using System.Text.Json;
 
 namespace BossMod.Config;
 
-public sealed class MultiExport(Dictionary<Class, PlanDatabase.PlanList> plans) : UIWindow("Multi-export", true, new(300, 500), ImGuiWindowFlags.AlwaysAutoResize)
+public sealed class MultiExport(Dictionary<Class, PlanDatabase.PlanList> plans) : UIWindow("批量导出", true, new(300, 500), ImGuiWindowFlags.AlwaysAutoResize)
 {
     readonly List<string> _selected = [];
     readonly List<Plan> _selectedPlans = [];
@@ -16,17 +16,17 @@ public sealed class MultiExport(Dictionary<Class, PlanDatabase.PlanList> plans) 
     {
         _selectedPlans.Clear();
 
-        if (ImGui.Button("Select all"))
+        if (ImGui.Button("全选"))
         {
             _selected.Clear();
             _selected.AddRange(plans.SelectMany(p => p.Value.Plans).Select(p => p.Guid));
         }
         ImGui.SameLine();
-        if (ImGui.Button("Clear"))
+        if (ImGui.Button("清除"))
             _selected.Clear();
 
         using (ImRaii.Disabled())
-            ImGui.Text($"{_selected.Count} selected");
+            ImGui.Text($"已选 {_selected.Count} 项");
 
         foreach (var (cls, plist) in plans)
         {
@@ -48,7 +48,7 @@ public sealed class MultiExport(Dictionary<Class, PlanDatabase.PlanList> plans) 
 
         using (ImRaii.Disabled(_selected.Count == 0))
         {
-            if (ImGui.Button("Export selected to clipboard"))
+            if (ImGui.Button("将所选导出到剪贴板"))
             {
                 var ser = Serialization.BuildSerializationOptions();
 
@@ -75,7 +75,7 @@ public sealed class MultiExport(Dictionary<Class, PlanDatabase.PlanList> plans) 
     }
 }
 
-public sealed class MultiImport(RotationDatabase rotationDB, List<Plan> plans) : UIWindow("Multi-import", true, new(300, 500), ImGuiWindowFlags.AlwaysAutoResize)
+public sealed class MultiImport(RotationDatabase rotationDB, List<Plan> plans) : UIWindow("批量导入", true, new(300, 500), ImGuiWindowFlags.AlwaysAutoResize)
 {
     readonly List<(Plan plan, bool selected)> _plans = [.. plans.Select(p => (p, true))];
 
@@ -83,20 +83,20 @@ public sealed class MultiImport(RotationDatabase rotationDB, List<Plan> plans) :
 
     public override void Draw()
     {
-        if (ImGui.Button("Select all"))
+        if (ImGui.Button("全选"))
             for (var i = 0; i < _plans.Count; i++)
                 _plans.Ref(i).selected = true;
 
         ImGui.SameLine();
 
-        if (ImGui.Button("Clear"))
+        if (ImGui.Button("清除"))
             for (var i = 0; i < _plans.Count; i++)
                 _plans.Ref(i).selected = false;
 
         var num = _plans.Count(p => p.selected);
 
         using (ImRaii.Disabled())
-            ImGui.Text($"{num} selected");
+            ImGui.Text($"已选 {num} 项");
 
         for (var i = 0; i < _plans.Count; i++)
         {
@@ -105,10 +105,10 @@ public sealed class MultiImport(RotationDatabase rotationDB, List<Plan> plans) :
         }
 
         ImGui.Separator();
-        ImGui.Checkbox("Replace existing plans with the same name", ref _replace);
+        ImGui.Checkbox("替换同名的已有规划", ref _replace);
 
         using (ImRaii.Disabled(num == 0))
-            if (ImGui.Button("Import selected plans"))
+            if (ImGui.Button("导入所选规划"))
             {
                 var sel = _plans.Where(p => p.selected).Select(p => p.plan).ToList();
 
@@ -127,7 +127,7 @@ public sealed class MultiImport(RotationDatabase rotationDB, List<Plan> plans) :
                 }
 
                 foreach (var group in sel.GroupBy(p => p.Encounter.FullName))
-                    Service.ShowNotification($"Imported {group.Count()} plans for encounter {group.Key}");
+                    Service.ShowNotification($"已为战斗 {group.Key} 导入 {group.Count()} 个规划");
 
                 IsOpen = false;
             }

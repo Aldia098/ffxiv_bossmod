@@ -1,8 +1,8 @@
 ﻿namespace BossMod;
 
-[ConfigDisplay(Parent = typeof(ActionTweaksConfig), Group = "Job-specific")]
+[ConfigDisplay(Parent = typeof(ActionTweaksConfig), Group = "职业专属")]
 public class MCHConfig : ConfigNode
 {
-    [PropertyDisplay("Pause autorotation while channeling Flamethrower")]
+    [PropertyDisplay("引导火焰喷射器时暂停自动循环")]
     public bool PauseForFlamethrower = false;
 }
