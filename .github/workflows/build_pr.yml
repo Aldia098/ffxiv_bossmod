@@ -27,7 +27,15 @@ jobs:
           unzip ${{ env.DALAMUD_HOME }}.zip -d ${{ env.DALAMUD_HOME }}
 
       - name: Restore Project
-        run: dotnet restore
+        run: |
+          # Default restore uses Debug|AnyCPU. In this solution, benchmarks is only
+          # selected for Release, and BossMod.Tests is only selected for Debug.
+          # Restore both configurations plus the test/benchmark projects explicitly
+          # so later --no-restore steps can find every assets file.
+          dotnet restore BossMod.sln
+          dotnet restore BossMod.sln -p:Configuration=Release
+          dotnet restore BossMod.Tests/BossMod.Tests.csproj -p:Configuration=Release
+          dotnet restore benchmarks/benchmarks.csproj -p:Configuration=Release
 
       - name: Build Project
         run: dotnet build BossMod.sln -c Release --no-restore

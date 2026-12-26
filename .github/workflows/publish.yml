@@ -34,7 +34,15 @@ jobs:
           unzip ${{ env.DALAMUD_HOME }}.zip -d ${{ env.DALAMUD_HOME }}
 
       - name: Restore Project
-        run: dotnet restore
+        run: |
+          # Restore the Release solution graph used by publish, including projects
+          # that the default Debug restore skips (notably benchmarks).
+          dotnet restore BossMod.sln -p:Configuration=Release
+          dotnet restore BossMod/BossMod.csproj -p:Configuration=Release
+          dotnet restore BossMod.Modules/BossMod.Modules.csproj -p:Configuration=Release
+          dotnet restore BossMod.Autorotation/BossMod.Autorotation.csproj -p:Configuration=Release
+          dotnet restore BossMod.Ultimate/BossMod.Ultimate.csproj -p:Configuration=Release
+          dotnet restore benchmarks/benchmarks.csproj -p:Configuration=Release
 
       - name: Publish Plugin
         run: dotnet publish BossMod/BossMod.csproj -c Release --no-restore
@@ -108,6 +116,9 @@ jobs:
               "ImageUrls": manifest.get("ImageUrls", []),
           }
           Path("pluginmaster.json").write_text(json.dumps([entry], ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          generated = json.loads(Path("pluginmaster.json").read_text(encoding="utf-8"))
+          assert generated[0]["InternalName"] == "BossMod"
+          assert generated[0]["DownloadLinkInstall"].endswith("/latest.zip")
           print(Path("pluginmaster.json").read_text(encoding="utf-8"))
           PY
         env:
@@ -138,4 +149,4 @@ jobs:
             exit 0
           fi
           git commit -m "chore: update pluginmaster.json [skip ci]"
-          git push
+          git push origin HEAD:master
