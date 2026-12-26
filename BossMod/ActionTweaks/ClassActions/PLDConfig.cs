@@ -1,23 +1,23 @@
 ﻿namespace BossMod;
 
-[ConfigDisplay(Parent = typeof(ActionTweaksConfig), Group = "Job-specific")]
+[ConfigDisplay(Parent = typeof(ActionTweaksConfig), Group = "职业专属")]
 class PLDConfig : ConfigNode
 {
     public enum WingsBehavior : uint
     {
-        [PropertyDisplay("Game default (character-relative, backwards)")]
+        [PropertyDisplay("游戏默认（相对角色，向后）")]
         Default = 0,
 
-        [PropertyDisplay("Character-relative, forwards")]
+        [PropertyDisplay("相对角色，向前")]
         CharacterForward = 1,
 
-        [PropertyDisplay("Camera-relative, backwards")]
+        [PropertyDisplay("相对镜头，向后")]
         CameraBackward = 2,
 
-        [PropertyDisplay("Camera-relative, forwards")]
+        [PropertyDisplay("相对镜头，向前")]
         CameraForward = 3,
     }
 
-    [PropertyDisplay("Passage of Arms direction")]
+    [PropertyDisplay("武装戍卫方向")]
     public WingsBehavior Wings = WingsBehavior.Default;
 }

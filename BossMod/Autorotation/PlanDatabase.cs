@@ -279,7 +279,7 @@ public sealed class PlanDatabase(
                 newPlan.Guid = guid;
                 var ix = Plans[matchingPlan.Encounter][matchingPlan.Class].Plans.FindIndex(p => p.Guid == guid);
                 Plans[matchingPlan.Encounter][matchingPlan.Class].Plans[ix] = newPlan;
-                Service.ShowNotification($"Reloaded plan '{guid}' from disk");
+                Service.ShowNotification($"已从磁盘重新加载规划「{guid}」");
             }
             else
                 Service.Log($"Modified plan file '{args.FullPath}' failed to load, doing nothing");

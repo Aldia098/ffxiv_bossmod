@@ -1,80 +1,84 @@
-# Boss Mod
+# Boss Mod（中文版）
 
 <img align="right" width="150" height="150" src="/Data/icon.png">
 
-Boss Mod (vbm) is a Dalamud plugin for FFXIV that provides boss fight radar, auto-rotation, cooldown planning, and AI. All of the its modules can be toggled individually. Support for it can be found in the [Puni.sh Discord server](https://discord.gg/Zzrcc8kmvy).
+Boss Mod（vbm）是一款最终幻想 14 卫月（Dalamud）插件，提供首领战雷达、机制提示、自动循环、冷却规划与 AI 自动走位。所有模块均可单独开关。本仓库是面向国服玩家的简体中文汉化版本，基于 [awgil/ffxiv_bossmod](https://github.com/awgil/ffxiv_bossmod)。
 
-_Licensed under the terms of the ![BSD 3-Clause License](/LICENSE)_
+插件内部名称保持为 `BossMod`，因此依赖原版 BossMod 的插件（例如 Saucy）仍可识别。聊天命令仍为 `/vbm`。
 
-# Radar
+_基于 ![BSD 3-Clause License](/LICENSE) 授权_
+
+# 雷达
 
 <img align="right" height="200" src="/Data/radar.png">
 
-The radar is the main part of the plugin and the primary reason for its existence. It provides an on-screen window that contains area mini-map that shows player positions, boss position(s), various imminent AoEs, and other mechanics. This is useful because you don't have to remember what ability names mean and you can see exactly whether you're getting clipped by incoming AoE or not.
+雷达是本插件的核心。它会在屏幕上显示区域小地图，标出玩家位置、首领位置、即将到来的范围伤害及其他机制。这样你不必记住技能名称，也能直观看到自己是否会被范围伤害擦到。
 
-The radar module also provides the next mechanic(s) in text form, as well as hints for how to resolve the current mechanic from the perspective of the group and the player.
-   
-# Autorotation
+雷达模块还会以文字形式显示接下来的机制，并从团队与个人视角给出处理提示。
+
+# 自动循环
 
 <img align="right" height="300" src="/Data/autorotation_config.png">
 
-For supported classes, the Autorotation module will execute a fully optimal rotation to the best of its ability. Individual job support is listed in the plugin. A small guide on using this can be found [here](https://github.com/awgil/ffxiv_bossmod/wiki/Using-Presets). The features include:
+对已支持的职业，自动循环模块会尽可能执行完整且最优的循环。各职业支持情况可在插件内查看。主要特性包括：
 
-- Movement skills are not executed during parts of fight that require precise positioning
-- oGCDs are queued to next free oGCD slot so GCDs are not delayed
-- Preventing movement while casting that allows perfect slidecasting
-- Ground-targeted abilities, are cast immediately and are queued properly
-- Abilities select the "best" target automatically
+- 在需要精确站位的阶段不会自动使用位移技能
+- 能力技会排到下一个空闲窗口，避免推迟 GCD
+- 咏唱时阻止移动，从而实现完美滑步咏唱
+- 地面指向技能会立即释放并正确排队
+- 技能会自动选择“最佳”目标
 
-# Cooldown Planner
+# 冷却规划
 
 <img align="right" height="200" src="/Data/cd_planner.png">
 
-The CD Planner allows you to turn your autorotation configuration into a plan for a specific boss fight. For instance, during a boss fight, you can automatically cast a raid-wide mitigation ability right before the boss casts an AoE. 
+冷却规划可以把自动循环配置变成针对特定首领战的计划。例如，在首领释放全体伤害前自动使用团队减伤。
 
-All of the options from autorotations are supported in a CD planner, which include "tracks" for using role-based abilities, limit break, cooldowns, and more. These are all configured on a per-boss basis. A small guide on using this can be found [here](https://github.com/awgil/ffxiv_bossmod/wiki/Using-the-CD-Planner:-Basic-Tutorial).
-
-
-For an advanced version of the CD Planner with extended functionality and enhanced capabilities, please refer to the comprehensive guide available [here](https://github.com/awgil/ffxiv_bossmod/wiki/Using-the-CD-Planner:-Advanced-Plan-Making-using-Replays).
+自动循环中的全部选项都可用于冷却规划，包括职能技能、极限技、冷却技能等轨道。这些都按首领单独配置。
 
 # AI
 
 <img align="right" height="250" src="/Data/ai.png">
 
-VBM's AI module was created to automate movement during boss fights. With the help of other plugins, entine dungeons can be completely automated, provided a module exist for each boss. 
+AI 模块用于在首领战中自动走位。在其他插件配合下，只要每个首领都有对应模块，就可以自动化整场迷宫。
 
-The AI will move your character based on safe zones determined by a boss's module, which are also displayed on the radar. It also tries to keep you within range of the enemies you are attacking while you're in combat with them.
-
-An example of a plugin that utilizies VBM's AI module is [AutoDuty](https://github.com/ffxivcode/AutoDuty), which is supported in the same [Discord server](https://discord.gg/Zzrcc8kmvy) that VBM is supported in.
+AI 会根据首领模块判定的安全区域移动角色，这些区域也会显示在雷达上。战斗中它还会尽量让你保持在攻击目标的距离内。
 
 <br />
 <hr />
 
-# Installation
+# 安装（卫月自定义插件源）
 
-Add `https://puni.sh/api/repository/veyn` to your plugin repositories and then search for `Boss Mod` in the Plugin Installer to install Boss Mod.
+1. 打开游戏，输入 `/xlsettings`，进入 **实验性功能 / Experimental**。
+2. 在 **自定义插件仓库 / Custom Plugin Repositories** 中添加以下地址并保存：
 
-Settings can be accessed via the Plugin Installer or using the chat command `/vbm`.
+```
+https://raw.githubusercontent.com/Aldia098/ffxiv_bossmod/master/pluginmaster.json
+```
 
-# Getting help
+也可以使用最新发行版中的插件源文件：
 
-When you've found a bug or think you have some issue with the plugin, please do the following:
+```
+https://github.com/Aldia098/ffxiv_bossmod/releases/latest/download/pluginmaster.json
+```
 
-1. Ask in [Discord](https://discord.gg/Zzrcc8kmvy): it might be a known issue or people might be able to help you quickly
-2. Gather extra information to aid in investigating the issue:
-   1. Set log level to "Debug" (type `/xldev`, select "Dalamud" -> "Set log level" -> "Debug")
-   2. Start replay recording (type `/vbm r` and hit "Start Recording")
-   3. Reproduce the issue
-   4. Stop replay recording (hit "Stop Recording")
-   5. Find the logs (typically at `C:\Users\username\AppData\Roaming\XIVLauncher\dalamud.log`)
-   6. Find the replay (typically at `C:\Users\username\AppData\Roaming\XIVLauncher\pluginConfigs\BossMod\replays`)
-3. Create a [new issue](https://github.com/awgil/ffxiv_bossmod/issues/new/choose) on GitHub, provide a detailed description of the problem (including steps to reproduce the issue), and attach the logs and replay 
+3. 打开插件安装器（`/xlplugins`），搜索 `Boss Mod` 或 `Boss Mod (中文版)` 并安装。
+4. 设置可通过插件安装器打开，或使用聊天命令 `/vbm`。
 
-**Do NOT** create GitHub issues to request new modules, ask questions, etc. <br/>
-Our channel (`ffxiv-bossmod`) on the [Puni.sh Discord server](https://discord.gg/Zzrcc8kmvy) is much more convenient for these kinds of things.
+> 首次合并到 `master` 后，GitHub Actions 会自动编译、创建 Release 并生成上述 `pluginmaster.json`。在此之前插件源可能尚不可用。
 
-**Do** create GitHub issues for very concrete bugs (if you have replays, logs, or an easy way to reproduce what is obviously a problem) or very specific feature requests (please discuss in Discord first to understand whether there's any interest in it).
+# 获取帮助
 
-# Contributing
+发现错误或插件异常时，请：
 
-One of the best ways to contribute to Boss Mod is by making modules for boss fights. If you are looking for which bosses don't have modules, you can look in the `/BossMod/Modules` folder of the repository. To make modules, it's suggested to follow the [Making a Module](https://github.com/awgil/ffxiv_bossmod/wiki/Making-a-Module) guide on the repo's wiki, as well as the [Making a Module: What kind of attacks exist?](https://github.com/awgil/ffxiv_bossmod/wiki/Making-a-Module:-What-kind-of-attacks-exist%3F) wiki entry. There are quite a few people in the Discord server who know how to make modules, so feel free to ask for help there.
+1. 将日志等级设为 Debug（输入 `/xldev`，选择 Dalamud -> Set log level -> Debug）
+2. 开始录制回放（输入 `/vbm r`，点击“开始录制”）
+3. 复现问题
+4. 停止录制
+5. 找到日志（通常位于 `C:\Users\用户名\AppData\Roaming\XIVLauncher\dalamud.log`）
+6. 找到回放（通常位于 `C:\Users\用户名\AppData\Roaming\XIVLauncher\pluginConfigs\BossMod\replays`）
+7. 在本仓库提交 Issue，并附上日志与回放
+
+# 参与贡献
+
+为本插件贡献首领模块是很好的方式。可在仓库的模块目录中查看尚未支持的首领。编写模块时，建议参考原仓库 Wiki 中的模块制作指南。

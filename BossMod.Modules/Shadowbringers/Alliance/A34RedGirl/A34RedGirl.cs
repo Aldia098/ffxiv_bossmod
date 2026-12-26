@@ -1,9 +1,9 @@
 ﻿namespace BossMod.Shadowbringers.Alliance.A34RedGirl;
 
-[ConfigDisplay(Parent = typeof(ShadowbringersConfig), Name = "The Tower at Paradigm's Breach - Red Girl")]
+[ConfigDisplay(Parent = typeof(ShadowbringersConfig), Name = "异形楼阁佐特塔 - 红衣少女")]
 public class A34RedGirlConfig : ConfigNode
 {
-    [PropertyDisplay("Automatically attack closest enemies during hacking minigame")]
+    [PropertyDisplay("黑客小游戏期间自动攻击最近的敌人")]
     public bool AutoHack = true;
 }
 

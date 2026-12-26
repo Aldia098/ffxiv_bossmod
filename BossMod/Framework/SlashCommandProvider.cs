@@ -83,7 +83,7 @@ public sealed class SlashCommandProvider(ICommandManager commandManager, string 
     public void RegisterAlias(string alias, string prefix)
     {
         var handler = Subcommands[prefix];
-        commandManager.AddHandler(alias, new CommandInfo((cmd, args) => handler.Execute(args)) { HelpMessage = $"alias for {rootCommand} {prefix}" });
+        commandManager.AddHandler(alias, new CommandInfo((cmd, args) => handler.Execute(args)) { HelpMessage = $"{rootCommand} {prefix} 的别名" });
         _aliases.Add(alias);
     }
 
@@ -92,7 +92,7 @@ public sealed class SlashCommandProvider(ICommandManager commandManager, string 
         Service.Log($"OnCommand: {cmd} {args}");
         if (!Execute(args))
         {
-            Service.ChatMessage($"Unrecognized slash command: {cmd} {args}");
+            Service.ChatMessage($"无法识别的聊天命令：{cmd} {args}");
             foreach (var h in BuildHelp(false))
                 Service.ChatGui.Print($"* {h}");
         }

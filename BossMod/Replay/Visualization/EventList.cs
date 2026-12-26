@@ -275,7 +275,7 @@ class EventList(Replay r, Action<DateTime> scrollTo, PlanDatabase planDB, Replay
 
     private void DrawTimelines(Replay.Encounter enc)
     {
-        if (ImGui.Button("Show timeline"))
+        if (ImGui.Button("显示时间轴"))
             OpenTimeline(enc, new());
         ImGui.SameLine();
         for (var i = 0; i < enc.PartyMembers.Count; i++)
@@ -285,7 +285,7 @@ class EventList(Replay r, Action<DateTime> scrollTo, PlanDatabase planDB, Replay
                 OpenTimeline(enc, new(1u << i));
             ImGui.SameLine();
         }
-        if (ImGui.Button("All"))
+        if (ImGui.Button("全部"))
             OpenTimeline(enc, new((1u << enc.PartyMembers.Count) - 1));
     }
 
@@ -294,15 +294,15 @@ class EventList(Replay r, Action<DateTime> scrollTo, PlanDatabase planDB, Replay
         if (list == null)
             return;
 
-        if (ImGui.MenuItem("Clear filters"))
+        if (ImGui.MenuItem("清除筛选"))
         {
             list.ClearFilters();
         }
-        if (ImGui.MenuItem("Show actor-size events", "", list.ShowActorSizeEvents, true))
+        if (ImGui.MenuItem("显示角色体积事件", "", list.ShowActorSizeEvents, true))
         {
             list.ShowActorSizeEvents = !list.ShowActorSizeEvents;
         }
-        if (ImGui.MenuItem("Pop out"))
+        if (ImGui.MenuItem("弹出"))
         {
             var windowName = $"Raw ops: {r.Path}, {(list.Encounter != null ? $"{list.ModuleInfo?.ModuleType.Name}: {list.Encounter.InstanceID:X} @ {list.Encounter.Time.Start} + {list.Encounter.Time}" : "full")}";
             _ = new UISimpleWindow(windowName, () => list.Draw(new(), list.Encounter?.Time.Start ?? r.Ops[0].Timestamp), true, new(1000, 1000));
@@ -314,11 +314,11 @@ class EventList(Replay r, Action<DateTime> scrollTo, PlanDatabase planDB, Replay
         if (list == null)
             return;
 
-        if (ImGui.MenuItem("Clear filters"))
+        if (ImGui.MenuItem("清除筛选"))
         {
             list.ClearFilters();
         }
-        if (ImGui.MenuItem("Pop out"))
+        if (ImGui.MenuItem("弹出"))
         {
             var windowName = $"Server IPCs: {r.Path}, {(list.Encounter != null ? $"{moduleInfo?.ModuleType.Name}: {list.Encounter.InstanceID:X} @ {list.Encounter.Time.Start} + {list.Encounter.Time}" : "full")}";
             _ = new UISimpleWindow(windowName, () => list.Draw(new(), list.Encounter?.Time.Start ?? r.Ops[0].Timestamp), true, new(1000, 1000));

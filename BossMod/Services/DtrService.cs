@@ -27,7 +27,7 @@ internal sealed class DtrService(RotationModuleManager manager, IDtrBar dtrBar, 
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        _aiEntry.Tooltip = "Left click: toggle AI - Right click: toggle window";
+        _aiEntry.Tooltip = "左键：开关 AI - 右键：开关窗口";
         _aiEntry.OnClick = ev =>
         {
             if (ev.ClickType == MouseClickType.Right)
@@ -37,7 +37,7 @@ internal sealed class DtrService(RotationModuleManager manager, IDtrBar dtrBar, 
             aiConfig.Modified.Fire();
         };
 
-        _arEntry.Tooltip = "Left click: open preset selector; right click: disable all";
+        _arEntry.Tooltip = "左键：打开预设选择；右键：全部关闭";
         _arEntry.OnClick = OnAutorotClick;
 
         uiBuilder.Draw += Update;
@@ -72,27 +72,27 @@ internal sealed class DtrService(RotationModuleManager manager, IDtrBar dtrBar, 
                 var newEntry = dtrBar.Get($"vbm-ar-{p}");
                 newEntry.Shown = true;
                 newEntry.OnClick = ev => OnPresetClick(ev, p);
-                newEntry.Tooltip = $"Left click: toggle preset; right click: open settings menu";
+                newEntry.Tooltip = $"左键：开关预设；右键：打开设置菜单";
 
                 _autorotEntries.Add((p, newEntry));
             }
         }
 
         foreach (var (p, e) in _autorotEntries)
-            e.Text = $"{p}: {(manager.PresetNames.Contains(p, StringComparison.Ordinal) ? "On" : "Off")}";
+            e.Text = $"{p}：{(manager.PresetNames.Contains(p, StringComparison.Ordinal) ? "开" : "关")}";
 
         _arEntry.Shown = dtrConfig.ShowAutorot != DtrConfig.DtrStatus.None;
-        var (icon, name) = manager.Presets.Count == 0 ? (BitmapFontIcon.SwordSheathed, "Idle") : manager.IsForceDisabled ? (BitmapFontIcon.SwordSheathed, "Disabled") : (BitmapFontIcon.SwordUnsheathed, $"{manager.Presets.Count} active");
-        Payload prefix = dtrConfig.ShowAutorot == DtrConfig.DtrStatus.TextOnly ? new TextPayload("vbm: ") : new IconPayload(icon);
+        var (icon, name) = manager.Presets.Count == 0 ? (BitmapFontIcon.SwordSheathed, "空闲") : manager.IsForceDisabled ? (BitmapFontIcon.SwordSheathed, "已禁用") : (BitmapFontIcon.SwordUnsheathed, $"{manager.Presets.Count} 个启用");
+        Payload prefix = dtrConfig.ShowAutorot == DtrConfig.DtrStatus.TextOnly ? new TextPayload("vbm：") : new IconPayload(icon);
         _arEntry.Text = new SeString(prefix, new TextPayload(name));
 
         _aiEntry.Shown = dtrConfig.ShowAI;
-        _aiEntry.Text = "AI: " + (aiConfig.Enabled ? "On" : "Off");
+        _aiEntry.Text = "AI：" + (aiConfig.Enabled ? "开" : "关");
 
         _statsEntry.Shown = dtrConfig.ShowStats;
         _statsEntry.Text = manager.LastPathfindMs > 0
-            ? $"Pathfind: {manager.LastRasterizeMs:f1}ms (r) {manager.LastPathfindMs:f1}ms (p)"
-            : $"Pathfind: -";
+            ? $"寻路：{manager.LastRasterizeMs:f1}ms（栅格） {manager.LastPathfindMs:f1}ms（寻路）"
+            : $"寻路：-";
 
         if (_wantOpenPopup && manager.Player != null)
         {
@@ -144,7 +144,7 @@ internal sealed class DtrService(RotationModuleManager manager, IDtrBar dtrBar, 
         {
             UIRotationWindow.DrawRotationSelector(manager);
             ImGui.Separator();
-            if (ImGui.MenuItem("Remove from info bar"))
+            if (ImGui.MenuItem("从信息栏移除"))
             {
                 dtrConfig.ShowAutorot = DtrConfig.DtrStatus.None;
                 dtrConfig.Modified.Fire();
@@ -152,15 +152,15 @@ internal sealed class DtrService(RotationModuleManager manager, IDtrBar dtrBar, 
             return;
         }
 
-        if (ImGui.MenuItem($"Toggle {_popupFor}", "LMB"))
+        if (ImGui.MenuItem($"开关 {_popupFor}", "左键"))
             ToggleByName(_popupFor);
 
         ImGui.Separator();
 
-        if (ImGui.MenuItem("Open in preset editor"))
+        if (ImGui.MenuItem("在预设编辑器中打开"))
             mediator.Publish(new OpenPresetEditor(_popupFor));
 
-        if (ImGui.MenuItem("Remove from info bar"))
+        if (ImGui.MenuItem("从信息栏移除"))
         {
             dtrConfig.ShowPresets.Remove(_popupFor);
             dtrConfig.Modified.Fire();

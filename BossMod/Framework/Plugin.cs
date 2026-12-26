@@ -32,7 +32,7 @@ public enum Keys
 
 public class Plugin(IDalamudPluginInterface dalamud) : HostedPlugin(dalamud)
 {
-    public string Name => "Boss Mod";
+    public string Name => "Boss Mod (中文版)";
 
     public override HostedPluginOptions ConfigureOptions() => new() { UseMediatorService = true };
     public override void ConfigureContainer(ContainerBuilder containerBuilder)

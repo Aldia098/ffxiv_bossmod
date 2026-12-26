@@ -3,7 +3,7 @@
 [ConfigDisplay(Parent = typeof(DawntrailConfig))]
 public class Ex4ZeleniaConfig : ConfigNode
 {
-    [PropertyDisplay("Show AOE hints for Holy Hazard (Bloom 6)", tooltip: "This mechanic can be ignored using tank LB or mit. Disable if you want less clutter on the minimap.")]
+    [PropertyDisplay("显示神圣危机（绽放 6）的范围伤害提示", tooltip: "此机制可用坦克极限技或减伤忽略。若希望小地图更简洁可关闭。")]
     public bool ShowHolyHazard = true;
 }
 

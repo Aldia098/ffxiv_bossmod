@@ -14,17 +14,17 @@ public sealed class DuelAttribute(uint nameID, uint prepNameID, uint fateID = 0)
     public string Label => $"{ModuleViewer.BNpcName(nameID)} ({ModuleViewer.BNpcName(prepNameID).Replace("4T", "4t", StringComparison.Ordinal)})";
 }
 
-[ConfigDisplay(Name = "Bozja duel farming", Parent = typeof(ShadowbringersConfig))]
+[ConfigDisplay(Name = "博兹雅决斗刷取", Parent = typeof(ShadowbringersConfig))]
 public class DuelFarmConfig : ConfigNode
 {
-    [PropertyDisplay("Enable zone module")]
+    [PropertyDisplay("启用区域模块")]
     public bool Enabled = true;
 
-    [PropertyDisplay("Max range to look for new mobs to pull")]
+    [PropertyDisplay("寻找新怪物的最大距离")]
     [PropertySlider(20, 120)]
     public float MaxPullDistance = 30;
 
-    [PropertyDisplay("Max number of mobs to pull at once (0 for no limit)")]
+    [PropertyDisplay("一次最多拉怪数量（0 为不限制）")]
     [PropertySlider(0, 30)]
     public int MaxPullCount = 10;
 
@@ -147,7 +147,7 @@ public abstract class DuelFarm<Duel> : ZoneModule where Duel : struct, Enum
     }
 }
 
-[ConfigDisplay(Name = "Bozja", Parent = typeof(DuelFarmConfig))]
+[ConfigDisplay(Name = "博兹雅", Parent = typeof(DuelFarmConfig))]
 public class BozjaFarmConfig : ConfigNode
 {
     public BozjaDuel FarmTarget = BozjaDuel.None;
@@ -180,7 +180,7 @@ public class Bozja(WorldState ws) : DuelFarm<BozjaDuel>(ws, "Bozja")
     }
 }
 
-[ConfigDisplay(Name = "Zadnor", Parent = typeof(DuelFarmConfig))]
+[ConfigDisplay(Name = "扎杜诺尔", Parent = typeof(DuelFarmConfig))]
 public class ZadnorFarmConfig : ConfigNode
 {
     public ZadnorDuel FarmTarget = ZadnorDuel.None;

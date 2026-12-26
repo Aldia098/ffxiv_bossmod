@@ -16,53 +16,53 @@ public sealed class AboutTab(DirectoryInfo? replayDir)
     {
         using var wrap = ImRaii.TextWrapPos(0);
 
-        ImGui.TextUnformatted("Boss Mod (vbm) provides boss fight radar, auto-rotation, cooldown planning, and AI. All of its modules can be toggled individually. Support for it can be found in the Discord server linked at the bottom of this tab.");
+        ImGui.TextUnformatted("Boss Mod（vbm）提供首领战雷达、自动循环、技能冷却规划与 AI。所有模块均可单独开关。本标签页底部提供了 Discord 支持入口。");
 
-        if (ImGui.Button("Show changelog"))
+        if (ImGui.Button("显示更新日志"))
             Service.Mediator.Publish(new OpenWindow(typeof(ConfigChangelogWindow)));
         ImGui.SameLine();
         ImGui.AlignTextToFramePadding();
-        ImGui.TextDisabled($"Version {typeof(AboutTab).Assembly.GetName().Version}");
+        ImGui.TextDisabled($"版本 {typeof(AboutTab).Assembly.GetName().Version}");
 
         ImGui.Spacing();
-        DrawSection("Radar",
+        DrawSection("雷达",
         [
-            "Provides an on-screen window that contains an area mini-map showing player positions, boss position(s), various imminent AoEs, and other mechanics.",
-            "Useful because you don't have to remember what ability names mean.",
-            "See exactly whether you're getting clipped by incoming AoE or not.",
-            "Enabled for supported bosses, visible in the \"Supported Bosses\" tab.",
+            "在屏幕上显示区域小地图，标出玩家位置、首领位置、即将到来的范围伤害及其他机制。",
+            "无需记住技能名称的含义。",
+            "可以直观看到自己是否会被即将到来的范围伤害擦到。",
+            "对已支持的首领启用，可在「支持的首领」标签页查看。",
         ]);
         ImGui.Spacing();
-        DrawSection("Autorotation",
+        DrawSection("自动循环",
         [
-            "Executes fully optimal rotations to the best of its ability.",
-            "Go to the \"Autorotation Presets\" tab to create a preset.",
-            "Maturity of each rotation module is present in a tooltip.",
-            "Guide for using this feature can be found on the project's GitHub wiki.",
+            "尽可能执行完整且最优的循环。",
+            "前往「自动循环预设」标签页创建预设。",
+            "每个循环模块的成熟度会显示在提示中。",
+            "使用说明可在项目的 GitHub Wiki 中查看。",
         ]);
         ImGui.Spacing();
-        DrawSection("CD Planner",
+        DrawSection("冷却规划",
         [
-            "Creates a CD plan for supported bosses.",
-            "Replaces autorotations in specific fights.",
-            "Allows you to time specific abilities to cast at specific times.",
-            "Guide for using this feature can be found on the project's GitHub wiki.",
+            "为已支持的首领创建冷却规划。",
+            "在特定战斗中替代自动循环。",
+            "可在指定时间自动释放指定技能。",
+            "使用说明可在项目的 GitHub Wiki 中查看。",
         ]);
         ImGui.Spacing();
         DrawSection("AI",
         [
-            "Automates movement during boss fights.",
-            "Automatically moves your character based on safe zones determined by a boss's module, visible on the radar.",
-            "Should not be used in any group content.",
-            "Can be hooked by other plugins to automate entire duties.",
+            "在首领战中自动走位。",
+            "根据首领模块判定的安全区域自动移动角色，这些区域也会显示在雷达上。",
+            "请勿在任何小队内容中使用。",
+            "可被其他插件调用，用于自动化整场任务。",
         ]);
         ImGui.Spacing();
-        DrawSection("Replays",
+        DrawSection("回放",
         [
-            "Useful for creating boss modules, analyzing problems with them, and making CD plans.",
-            "When asking for help, make sure to provide a replay! Please note that replays will contain your player name!",
-            "Enabled in Settings > General > Replays > Show replay management UI (or enable auto recording).",
-            $"Files are located in '{HideUserFolder(replayDir)}'.",
+            "便于编写首领模块、分析问题以及制作冷却规划。",
+            "寻求帮助时请务必提供回放！请注意，回放中会包含你的角色名！",
+            "可在 设置 > 常规 > 回放 > 显示回放管理界面 中启用（或开启自动录制）。",
+            $"文件位于 '{HideUserFolder(replayDir)}'。",
         ]);
         ImGui.Spacing();
         ImGui.Spacing();
@@ -70,14 +70,14 @@ public sealed class AboutTab(DirectoryInfo? replayDir)
         using (ImRaii.PushColor(ImGuiCol.Button, DiscordColor.ABGR))
             if (ImGui.Button("Puni.sh Discord"))
                 _lastErrorMessage = OpenLink("https://discord.gg/Zzrcc8kmvy");
-        UIMisc.SameLineOrWrap(UIMisc.ButtonWidth("Boss Mod Repository"));
-        if (ImGui.Button("Boss Mod Repository"))
-            _lastErrorMessage = OpenLink("https://github.com/awgil/ffxiv_bossmod");
-        UIMisc.SameLineOrWrap(UIMisc.ButtonWidth("Boss Mod Wiki Tutorials"));
-        if (ImGui.Button("Boss Mod Wiki Tutorials"))
+        UIMisc.SameLineOrWrap(UIMisc.ButtonWidth("Boss Mod 仓库"));
+        if (ImGui.Button("Boss Mod 仓库"))
+            _lastErrorMessage = OpenLink("https://github.com/Aldia098/ffxiv_bossmod");
+        UIMisc.SameLineOrWrap(UIMisc.ButtonWidth("Boss Mod Wiki 教程"));
+        if (ImGui.Button("Boss Mod Wiki 教程"))
             _lastErrorMessage = OpenLink("https://github.com/awgil/ffxiv_bossmod/wiki");
-        UIMisc.SameLineOrWrap(UIMisc.ButtonWidth("Open Replay Folder"));
-        if (ImGui.Button("Open Replay Folder") && replayDir != null)
+        UIMisc.SameLineOrWrap(UIMisc.ButtonWidth("打开回放文件夹"));
+        if (ImGui.Button("打开回放文件夹") && replayDir != null)
             _lastErrorMessage = OpenDirectory(replayDir);
 
         if (_lastErrorMessage.Length > 0)
@@ -112,14 +112,14 @@ public sealed class AboutTab(DirectoryInfo? replayDir)
         catch (Exception e)
         {
             Service.Log($"Error opening link {link}: {e}");
-            return $"Failed to open link '{link}', open it manually in the browser.";
+            return $"无法打开链接 '{link}'，请在浏览器中手动打开。";
         }
     }
 
     private string OpenDirectory(DirectoryInfo dir)
     {
         if (!dir.Exists)
-            return $"Directory '{dir}' not found.";
+            return $"未找到目录 '{dir}'。";
 
         try
         {
@@ -129,7 +129,7 @@ public sealed class AboutTab(DirectoryInfo? replayDir)
         catch (Exception e)
         {
             Service.Log($"Error opening directory {dir}: {e}");
-            return $"Failed to open folder '{dir}', open it manually.";
+            return $"无法打开文件夹 '{dir}'，请手动打开。";
         }
     }
 }

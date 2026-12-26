@@ -13,7 +13,7 @@ public sealed class UIRotationWindow : UIWindow
     private readonly AutorotationConfig _config = Service.Config.Get<AutorotationConfig>();
     private readonly EventSubscriptions _subscriptions;
 
-    public UIRotationWindow(RotationModuleManager mgr, IAmex amex) : base("Autorotation", false, new(400, 400), ImGuiWindowFlags.NoFocusOnAppearing)
+    public UIRotationWindow(RotationModuleManager mgr, IAmex amex) : base("自动循环", false, new(400, 400), ImGuiWindowFlags.NoFocusOnAppearing)
     {
         _mgr = mgr;
         _amex = amex;
@@ -22,7 +22,7 @@ public sealed class UIRotationWindow : UIWindow
             _config.Modified.ExecuteAndSubscribe(() => IsOpen = _config.ShowUI)
         );
         RespectCloseHotkey = false;
-        TitleBarButtons.Add(new() { Icon = FontAwesomeIcon.Cog, IconOffset = new(1), Click = _ => Service.Mediator.Publish(new OpenSettingsWindow("Autorotation Presets")) });
+        TitleBarButtons.Add(new() { Icon = FontAwesomeIcon.Cog, IconOffset = new(1), Click = _ => Service.Mediator.Publish(new OpenSettingsWindow("自动循环预设")) });
     }
 
     protected override void Dispose(bool disposing)
@@ -51,11 +51,11 @@ public sealed class UIRotationWindow : UIWindow
         DrawRotationSelector(_mgr, true);
 
         if (_mgr.IsForceDisabled)
-            UIMisc.Banner(FontAwesomeIcon.Ban, "Autorotation is disabled. Click Disabled again or pick a preset to re-enable it.", UIMisc.ColorDanger);
+            UIMisc.Banner(FontAwesomeIcon.Ban, "自动循环已禁用。再次点击「已禁用」或选择一个预设即可重新启用。", UIMisc.ColorDanger);
 
         var dups = _mgr.DuplicateModules.ToList();
         if (dups.Count > 0)
-            UIMisc.Banner(FontAwesomeIcon.ExclamationTriangle, $"Multiple copies of the same module are active ({string.Join(", ", dups.Select(d => d.Name))}). Only one of each will execute.", UIMisc.ColorWarning);
+            UIMisc.Banner(FontAwesomeIcon.ExclamationTriangle, $"同一模块被重复启用（{string.Join("、", dups.Select(d => d.Name))}）。每种模块只会执行其中一个。", UIMisc.ColorWarning);
 
         var activeModule = _mgr.Bossmods.DrawnModule;
         if (activeModule != null)
@@ -71,11 +71,11 @@ public sealed class UIRotationWindow : UIWindow
     private void DrawPlanSelector(BossModule activeModule, Actor player)
     {
         ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted("CD Plan:");
+        ImGui.TextUnformatted("冷却规划：");
         ImGui.SameLine();
         if (!(activeModule.Info?.PlanLevel > 0))
         {
-            ImGui.TextDisabled("not supported by this module");
+            ImGui.TextDisabled("此模块不支持");
             return;
         }
 
@@ -88,11 +88,11 @@ public sealed class UIRotationWindow : UIWindow
         }
 
         ImGui.SameLine();
-        if (ImGui.Button(plans.SelectedIndex >= 0 ? "Edit" : "New"))
+        if (ImGui.Button(plans.SelectedIndex >= 0 ? "编辑" : "新建"))
         {
             if (plans.SelectedIndex < 0)
             {
-                var plan = new Plan($"New {plans.Plans.Count + 1}", activeModule.GetType()) { Guid = Guid.NewGuid().ToString(), Class = player.Class, Level = activeModule.Info.PlanLevel };
+                var plan = new Plan($"新建 {plans.Plans.Count + 1}", activeModule.GetType()) { Guid = Guid.NewGuid().ToString(), Class = player.Class, Level = activeModule.Info.PlanLevel };
                 plans.SelectedIndex = plans.Plans.Count;
                 _mgr.Database.Plans.ModifyPlan(null, plan);
             }
@@ -100,7 +100,7 @@ public sealed class UIRotationWindow : UIWindow
         }
 
         if (newSel >= 0 && _mgr.Presets.Count > 0)
-            UIMisc.Banner(FontAwesomeIcon.ExclamationTriangle, "A preset is active, which fully overrides the CD plan.", UIMisc.ColorWarning);
+            UIMisc.Banner(FontAwesomeIcon.ExclamationTriangle, "当前有预设处于激活状态，会完全覆盖冷却规划。", UIMisc.ColorWarning);
     }
 
     private void DrawUpcoming(BossModule module)
@@ -127,18 +127,18 @@ public sealed class UIRotationWindow : UIWindow
 
         var upcoming = new List<(string label, float seconds)>();
         if (next(AIHints.PredictedDamageType.Raidwide, StateMachine.StateHint.Raidwide) is var (rw, rws))
-            upcoming.Add((rws == 1 ? "Spread" : "Raidwide", rw));
+            upcoming.Add((rws == 1 ? "分散" : "全体伤害", rw));
         if (next(AIHints.PredictedDamageType.Tankbuster, StateMachine.StateHint.Tankbuster) is var (tb, tanks))
-            upcoming.Add((tanks > 1 ? $"Tankbuster x{tanks}" : "Tankbuster", tb));
+            upcoming.Add((tanks > 1 ? $"死刑 x{tanks}" : "死刑", tb));
         if (next(AIHints.PredictedDamageType.Shared, StateMachine.StateHint.None) is var (st, _))
-            upcoming.Add(("Stack", st));
+            upcoming.Add(("分摊", st));
 
         ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted("Upcoming:");
+        ImGui.TextUnformatted("即将到来：");
         if (upcoming.Count == 0)
         {
             ImGui.SameLine();
-            ImGui.TextDisabled("nothing in the next minute");
+            ImGui.TextDisabled("下一分钟内没有");
             return;
         }
         foreach (var (label, seconds) in upcoming.OrderBy(u => u.seconds))
@@ -151,7 +151,7 @@ public sealed class UIRotationWindow : UIWindow
 
     private void DrawActiveModules()
     {
-        ImGui.TextUnformatted("Modules:");
+        ImGui.TextUnformatted("模块：");
 
         if (_mgr.Presets.Any(p => p.Modules.Any(m => m.TransientSettings.Count > 0)))
         {
@@ -161,7 +161,7 @@ public sealed class UIRotationWindow : UIWindow
             if (ImGui.IsItemHovered())
             {
                 using var tooltip = ImRaii.Tooltip();
-                ImGui.TextUnformatted("Transient strategies:");
+                ImGui.TextUnformatted("临时策略：");
                 foreach (var p in _mgr.Presets)
                 {
                     foreach (var m in p.Modules.Where(m => m.TransientSettings.Count > 0))
@@ -181,33 +181,33 @@ public sealed class UIRotationWindow : UIWindow
         ImGui.SameLine();
         var modules = _mgr.ToString();
         using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
-            ImGui.TextWrapped(modules.Length > 0 ? modules : "none");
+            ImGui.TextWrapped(modules.Length > 0 ? modules : "无");
     }
 
     private void DrawNextActions()
     {
-        UIMisc.SectionHeader("Next actions");
+        UIMisc.SectionHeader("下一个技能");
         var raidBuffs = _mgr.Bossmods.RaidCooldowns.NextDamageBuffIn2() switch
         {
             null => "",
-            <= 0 => " · Raid buffs ready",
-            var t => $" · Raid buffs in {t:f1}"
+            <= 0 => " · 团辅已就绪",
+            var t => $" · 团辅将在 {t:f1} 后就绪"
         };
-        ImGui.TextDisabled($"GCD {_mgr.WorldState.Client.Cooldowns[ActionDefinitions.GCDGroup].Remaining:f2} · Anim lock {_amex.EffectiveAnimationLock:f2}+{_amex.AnimationLockDelayEstimate:f2} · Combo {_amex.ComboTimeLeft:f1}{raidBuffs}");
+        ImGui.TextDisabled($"GCD {_mgr.WorldState.Client.Cooldowns[ActionDefinitions.GCDGroup].Remaining:f2} · 动画锁定 {_amex.EffectiveAnimationLock:f2}+{_amex.AnimationLockDelayEstimate:f2} · 连击 {_amex.ComboTimeLeft:f1}{raidBuffs}");
 
         var entries = _mgr.Hints.ActionsToExecute.Entries;
         if (entries.Count == 0)
         {
-            ImGui.TextDisabled("Nothing queued");
+            ImGui.TextDisabled("队列为空");
             return;
         }
 
         using var table = ImRaii.Table("queue", 3, ImGuiTableFlags.RowBg | ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.SizingStretchProp);
         if (!table)
             return;
-        ImGui.TableSetupColumn("Action", ImGuiTableColumnFlags.WidthStretch, 3);
-        ImGui.TableSetupColumn("Priority", ImGuiTableColumnFlags.WidthStretch, 1);
-        ImGui.TableSetupColumn("Target", ImGuiTableColumnFlags.WidthStretch, 2);
+        ImGui.TableSetupColumn("技能", ImGuiTableColumnFlags.WidthStretch, 3);
+        ImGui.TableSetupColumn("优先级", ImGuiTableColumnFlags.WidthStretch, 1);
+        ImGui.TableSetupColumn("目标", ImGuiTableColumnFlags.WidthStretch, 2);
         ImGui.TableHeadersRow();
         var iconSize = new Vector2(ImGui.GetTextLineHeight());
         var first = true;
@@ -227,12 +227,12 @@ public sealed class UIRotationWindow : UIWindow
             }
             ImGui.TextUnformatted(action.Name());
             if (ImGui.IsItemHovered())
-                ImGui.SetTooltip(action == a.Action ? a.Action.ToString() : $"{action} (queued as {a.Action.Name()})");
+                ImGui.SetTooltip(action == a.Action ? a.Action.ToString() : $"{action}（队列中为 {a.Action.Name()}）");
             ImGui.TableNextColumn();
             ImGui.TextUnformatted($"{a.Priority:f0}");
             ImGui.TableNextColumn();
             if (a.Target == null || a.Target == _mgr.Player)
-                ImGui.TextDisabled(a.Target == null ? "-" : "Self");
+                ImGui.TextDisabled(a.Target == null ? "-" : "自身");
             else
                 ImGui.TextUnformatted(a.Target.Name);
         }
@@ -251,7 +251,7 @@ public sealed class UIRotationWindow : UIWindow
         using var padding = ImRaii.PushStyle(ImGuiStyleVar.FramePadding, new Vector2(4, 1) * ImGuiHelpers.GlobalScale);
         using var spacing = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, new Vector2(3, 3) * ImGuiHelpers.GlobalScale);
         ImGui.AlignTextToFramePadding();
-        ImGui.TextUnformatted("Presets:");
+        ImGui.TextUnformatted("预设：");
 
         void nextButton(string label)
         {
@@ -261,8 +261,8 @@ public sealed class UIRotationWindow : UIWindow
                 ImGui.SameLine();
         }
 
-        nextButton("Disabled");
-        if (UIMisc.ToggleButton("Disabled", mgr.IsForceDisabled, 0xff000080))
+        nextButton("已禁用");
+        if (UIMisc.ToggleButton("已禁用", mgr.IsForceDisabled, 0xff000080))
         {
             if (mgr.IsForceDisabled)
                 mgr.Clear();
@@ -287,7 +287,7 @@ public sealed class UIRotationWindow : UIWindow
             if (ctx)
             {
                 var sel = dtrConfig.ShowPresets.Contains(p.Name);
-                if (ImGui.MenuItem("Show in server info bar", sel))
+                if (ImGui.MenuItem("在服务器信息栏中显示", sel))
                 {
                     if (sel)
                         dtrConfig.ShowPresets.Remove(p.Name);
@@ -295,7 +295,7 @@ public sealed class UIRotationWindow : UIWindow
                         dtrConfig.ShowPresets.Add(p.Name);
                     dtrConfig.Modified.Fire();
                 }
-                if (ImGui.MenuItem("Open in preset editor"))
+                if (ImGui.MenuItem("在预设编辑器中打开"))
                     Service.Mediator.Publish(new OpenPresetEditor(p.Name));
             }
         }

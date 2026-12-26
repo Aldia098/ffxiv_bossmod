@@ -1,27 +1,27 @@
 ﻿namespace BossMod;
 
-[ConfigDisplay(Name = "Action Tweaks", Order = 4, Group = "Autorotation")]
+[ConfigDisplay(Name = "技能调整", Order = 4, Group = "自动循环")]
 public sealed class ActionTweaksConfig : ConfigNode
 {
     // TODO: consider exposing max-delay to config; 0 would mean 'remove all delay', max-value would mean 'disable'
-    [PageStart("Animation lock")]
-    [PropertyDisplay("Remove extra lag-induced animation lock delay from instant casts (read tooltip!)", tooltip: "Do NOT use with XivAlexander or NoClippy - this should automatically disable itself if they are detected, but double check first!")]
+    [PageStart("动画锁定")]
+    [PropertyDisplay("移除瞬发技能因延迟产生的额外动画锁定（请阅读提示！）", tooltip: "请勿与 XivAlexander 或 NoClippy 同时使用——检测到它们时应会自动关闭，但仍请先确认！")]
     public bool RemoveAnimationLockDelay = false;
 
-    [PropertyDisplay("Animation lock max. simulated delay (read tooltip!)", tooltip: "Configures the maximum simulated delay in milliseconds when using animation lock removal - this is required and cannot be reduced to zero. Setting this to 20ms will enable triple-weaving when using autorotation. The minimum setting to remove triple-weaving is 26ms. The minimum of 20ms has been accepted by FFLogs and should not cause issues with your logs.")]
+    [PropertyDisplay("动画锁定最大模拟延迟（请阅读提示！）", tooltip: "配置使用动画锁定移除时的最大模拟延迟（毫秒）——此项必需，且不能降为零。设为 20ms 可在自动循环时启用三插。消除三插的最低设置为 26ms。最低 20ms 已被 FFLogs 接受，通常不会影响日志。")]
     [PropertySlider(20, 50)]
     public int AnimationLockDelayMax = 26;
 
-    [PropertyDisplay("Remove extra framerate-induced cooldown delay", tooltip: "Dynamically adjusts cooldown and animation locks to ensure queued actions resolve immediately regardless of framerate limitations")]
+    [PropertyDisplay("移除帧率导致的额外冷却延迟", tooltip: "动态调整冷却与动画锁定，确保无论帧率如何，队列中的技能都能立即结算")]
     public bool RemoveCooldownDelay = false;
 
-    [PageStart("Movement & casting")]
-    [PropertyDisplay("Prevent movement while casting", tags: ["slidecast"])]
+    [PageStart("移动与咏唱")]
+    [PropertyDisplay("咏唱时禁止移动", tags: ["slidecast"])]
     public bool PreventMovingWhileCasting = false;
 
     public enum ModifierKey
     {
-        [PropertyDisplay("Nothing")]
+        [PropertyDisplay("无")]
         None,
         [PropertyDisplay("CTRL")]
         Ctrl,
@@ -29,73 +29,73 @@ public sealed class ActionTweaksConfig : ConfigNode
         Alt,
         [PropertyDisplay("SHIFT")]
         Shift,
-        [PropertyDisplay("LMB + RMB")]
+        [PropertyDisplay("左键 + 右键")]
         M12
     }
 
-    [PropertyDisplay("Hold to disable", depends: nameof(PreventMovingWhileCasting), tags: ["slidecast"])]
+    [PropertyDisplay("按住以临时关闭", depends: nameof(PreventMovingWhileCasting), tags: ["slidecast"])]
     public ModifierKey MoveEscapeHatch = ModifierKey.None;
 
-    [PropertyDisplay("Automatically cancel cast if target dies")]
+    [PropertyDisplay("目标死亡时自动取消咏唱")]
     public bool CancelCastOnDeadTarget = false;
 
-    [PropertyDisplay("Prevent movement and actions during pyretic/stillness")]
+    [PropertyDisplay("在热病/静止机制期间禁止移动与技能")]
     public bool AutoPyretic = true;
 
-    [PropertyDisplay("Anticipation window (seconds)", depends: nameof(AutoPyretic))]
+    [PropertyDisplay("提前判定窗口（秒）", depends: nameof(AutoPyretic))]
     [PropertySlider(0, 10)]
     public float PyreticThreshold = 1.0f;
 
-    [PropertyDisplay("Prevent undesired movement during Temporary Misdirection")]
+    [PropertyDisplay("在临时方向错乱期间防止误移动")]
     public bool AutoMisdirection = false;
 
-    [PropertyDisplay("Maximum facing deviation (degrees)", depends: nameof(AutoMisdirection))]
+    [PropertyDisplay("最大朝向偏差（度）", depends: nameof(AutoMisdirection))]
     [PropertySlider(0, 180)]
     public float MisdirectionThreshold = 180;
 
-    [PageStart("Targeting & queueing")]
-    [PropertyDisplay("Use actions on mouseover target")]
+    [PageStart("目标与队列")]
+    [PropertyDisplay("对鼠标悬停目标使用技能")]
     public bool PreferMouseover = false;
 
-    [PropertyDisplay("Use custom queueing for manually pressed actions", tooltip: "This setting allows better integration with autorotations and will prevent you from triple-weaving or drifting GCDs if you press a healing ability while autorotation is going on")]
+    [PropertyDisplay("对手动按下的技能使用自定义队列", tooltip: "此设置可更好地与自动循环配合，避免在自动循环进行时按下治疗技能导致三插或 GCD 漂移")]
     public bool UseManualQueue = false;
 
-    [PropertyDisplay("Smart ability targeting", tooltip: "If the usual (mouseover/primary) target is not valid for an action, select the next best target automatically (e.g. co-tank for Shirk)", depends: nameof(UseManualQueue))]
+    [PropertyDisplay("智能技能选目标", tooltip: "若常规目标（鼠标悬停/主目标）对该技能无效，则自动选择下一个最佳目标（例如退避给副坦）", depends: nameof(UseManualQueue))]
     public bool SmartTargets = true;
 
-    [PropertyDisplay("Delay actions during countdown", tooltip: "If enabled, manually pressed actions will be delayed during countdown to ensure that they hit at 0 seconds.", depends: nameof(UseManualQueue), since: "7.5.7.0")]
+    [PropertyDisplay("倒数期间延迟技能", tooltip: "启用后，手动按下的技能会在倒数期间延迟，确保在 0 秒时命中。", depends: nameof(UseManualQueue), since: "7.5.7.0")]
     public bool CountdownHold = false;
 
-    [PropertyDisplay("Try to prevent dashing into AOEs", tooltip: "Prevent automatic use of targeted dashes (like WAR Onslaught) if they would move you into a dangerous area. May not work as expected in instances that do not have modules.\n\nThis option will also apply to manually pressed dashes if you have \"Use custom queueing for manually pressed actions\" enabled.", since: "0.0.0.290")]
+    [PropertyDisplay("尽量避免冲进范围伤害", tooltip: "若自动使用的指向冲刺（如战士猛攻）会把你带入危险区域，则阻止其使用。在没有模块的副本中可能无法按预期工作。\n\n若启用了「对手动按下的技能使用自定义队列」，此选项也会作用于手动按下的冲刺。", since: "0.0.0.290")]
     public bool DashSafety = true;
 
-    [PropertyDisplay("Apply to all dashes, not just gap closers", tooltip: "Includes backdashes (e.g. SAM Yaten), teleports (e.g. NIN Shukuchi), and fixed-length dashes (e.g. DRG Elusive Jump)", depends: nameof(DashSafety))]
+    [PropertyDisplay("应用于所有冲刺，而不只是接近技能", tooltip: "包括后跳（如武士夜天）、传送（如忍者缩地）以及固定距离冲刺（如龙骑士后跳）", depends: nameof(DashSafety))]
     public bool DashSafetyExtra = true;
 
-    [PropertyDisplay("Automatically manage auto attacks", tooltip: "This setting prevents starting autos early during countdown, starts them automatically at pull, when switching targets and when using any actions that don't explicitly cancel autos.")]
+    [PropertyDisplay("自动管理自动攻击", tooltip: "此设置会阻止在倒数期间过早开始自动攻击，并在开怪、切换目标以及使用不会明确取消自动攻击的技能时自动开始。")]
     public bool AutoAutos2 = true;
 
-    [PropertyDisplay("Automatically dismount to execute actions")]
+    [PropertyDisplay("执行技能时自动下坐骑")]
     public bool AutoDismount = true;
 
     public enum GroundTargetingMode
     {
-        [PropertyDisplay("Manually select position by extra click (normal game behaviour)")]
+        [PropertyDisplay("通过额外点击手动选择位置（游戏默认行为）")]
         Manual,
 
-        [PropertyDisplay("Cast at current mouse position")]
+        [PropertyDisplay("在当前鼠标位置释放")]
         AtCursor,
 
-        [PropertyDisplay("Cast at selected target's position")]
+        [PropertyDisplay("在所选目标位置释放")]
         AtTarget
     }
-    [PropertyDisplay("Automatic target selection for ground-targeted abilities:")]
+    [PropertyDisplay("地面指向技能的自动选点：")]
     public GroundTargetingMode GTMode = GroundTargetingMode.Manual;
 
-    [PropertyDisplay("Turbo hotbars", tooltip: "Holding a hotbar keybind keeps using the slot", since: "7.5.8.20")]
+    [PropertyDisplay("热键栏连发", tooltip: "按住热键栏快捷键会持续使用该栏位", since: "7.5.8.20")]
     public bool TurboHotbars = false;
 
-    [PropertyDisplay("Repeat interval (ms)", depends: nameof(TurboHotbars))]
+    [PropertyDisplay("重复间隔（毫秒）", depends: nameof(TurboHotbars))]
     [PropertySlider(0, 1000)]
     public int TurboHotbarInterval = 400;
 }

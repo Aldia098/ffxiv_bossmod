@@ -1,13 +1,13 @@
 ﻿namespace BossMod;
 
-[ConfigDisplay(Name = "Automatic out-of-combat utility actions", Parent = typeof(ActionTweaksConfig), Since = "0.0.0.245", Order = -10, Tags = ["peloton"])]
+[ConfigDisplay(Name = "非战斗自动辅助技能", Parent = typeof(ActionTweaksConfig), Since = "0.0.0.245", Order = -10, Tags = ["peloton"])]
 class OutOfCombatActionsConfig : ConfigNode
 {
-    [PropertyDisplay("Enabled")]
+    [PropertyDisplay("启用")]
     public bool Enabled = false;
 
     // changed name so that it's treated as a new option (that's set to false) since everyone hates this feature and it's extremely hard to find in the settings
-    [PropertyDisplay("Auto use Peloton when moving out of combat", since: "0.0.0.294", depends: nameof(Enabled))]
+    [PropertyDisplay("非战斗移动时自动使用速行", since: "0.0.0.294", depends: nameof(Enabled))]
     public bool AutoPeloton2 = false;
 }
 

@@ -28,58 +28,58 @@ internal sealed class SlashCommandService(
 
     Task IHostedService.StartAsync(CancellationToken cancellationToken)
     {
-        _slashCmd.SetSimpleHandler("show boss mod settings UI", () => mediator.Publish(new OpenSettingsWindow()));
-        _slashCmd.AddSubcommand("r").SetSimpleHandler("show/hide replay management window", () => mediator.Publish(new ToggleWindow(typeof(ReplayManagementWindow))));
+        _slashCmd.SetSimpleHandler("显示 Boss Mod 设置界面", () => mediator.Publish(new OpenSettingsWindow()));
+        _slashCmd.AddSubcommand("r").SetSimpleHandler("显示/隐藏回放管理窗口", () => mediator.Publish(new ToggleWindow(typeof(ReplayManagementWindow))));
         RegisterAutorotationSlashCommands(_slashCmd.AddSubcommand("ar"));
         RegisterAISlashCommands(_slashCmd.AddSubcommand("ai"));
-        _slashCmd.AddSubcommand("cfg").SetComplexHandler("<config-type> <field> [<value>]", "query or modify configuration setting", args =>
+        _slashCmd.AddSubcommand("cfg").SetComplexHandler("<config-type> <field> [<value>]", "查询或修改配置项", args =>
         {
             var output = Service.Config.ConsoleCommand(args);
             foreach (var msg in output)
                 Service.ChatGui.Print(msg);
             return true;
         });
-        _slashCmd.AddSubcommand("d").SetSimpleHandler("show debug UI", () => Service.Mediator.Publish(new OpenWindow(typeof(MainDebugWindow))));
-        _slashCmd.AddSubcommand("gc").SetSimpleHandler("execute C# garbage collector", () =>
+        _slashCmd.AddSubcommand("d").SetSimpleHandler("显示调试界面", () => Service.Mediator.Publish(new OpenWindow(typeof(MainDebugWindow))));
+        _slashCmd.AddSubcommand("gc").SetSimpleHandler("执行 C# 垃圾回收", () =>
         {
             GC.Collect();
             GC.WaitForPendingFinalizers();
             GC.Collect();
         });
 
-        _slashCmd.AddSubcommand("clear-maps").SetSimpleHandler("clear all generated bitmaps (for pathfinding)", () =>
+        _slashCmd.AddSubcommand("clear-maps").SetSimpleHandler("清除所有已生成的寻路位图", () =>
         {
             obstacles.ClearGenerated();
             bitmaps.Paused = false;
         });
 
-        _slashCmd.AddSubcommand("macro").SetSimpleHandler("enables VBM action queue inside macros (by default, any actions used in macros bypass the queue)", () =>
+        _slashCmd.AddSubcommand("macro").SetSimpleHandler("在宏中启用 VBM 技能队列（默认情况下，宏中使用的技能会绕过队列）", () =>
         {
             unsafe
             {
                 if (RaptureShellModule.Instance()->MacroCurrentLine >= 0)
                     amex.MacroCapture = true;
                 else
-                    Service.ChatMessage("That command doesn't do anything unless it's inside a macro.");
+                    Service.ChatMessage("该命令只能在宏中使用。");
             }
         });
-        _slashCmd.AddSubcommand("macro-off").SetSimpleHandler("disables VBM action queue inside a macro, if it has been enabled previously", () =>
+        _slashCmd.AddSubcommand("macro-off").SetSimpleHandler("若先前已启用，则在宏中关闭 VBM 技能队列", () =>
         {
             unsafe
             {
                 if (RaptureShellModule.Instance()->MacroCurrentLine >= 0)
                     amex.MacroCapture = false;
                 else
-                    Service.ChatMessage("That command doesn't do anything unless it's inside a macro.");
+                    Service.ChatMessage("该命令只能在宏中使用。");
             }
         });
 
-        _slashCmd.AddSubcommand("follow").SetComplexHandler("<name>/slot<N>", "set specified player or slot as target for the FollowSlot module", FollowSlot);
-        _slashCmd.AddSubcommand("unfollow").SetSimpleHandler("reset FollowSlot module behavior to default", Unfollow);
+        _slashCmd.AddSubcommand("follow").SetComplexHandler("<name>/slot<N>", "将指定玩家或栏位设为 FollowSlot 模块的跟随目标", FollowSlot);
+        _slashCmd.AddSubcommand("unfollow").SetSimpleHandler("将 FollowSlot 模块恢复为默认行为", Unfollow);
 
-        _slashCmd.AddSubcommand("select-plan").SetComplexHandler("<name>/<index>", "set the active cdplan to one with the given name or index", SelectPlan);
+        _slashCmd.AddSubcommand("select-plan").SetComplexHandler("<name>/<index>", "将当前冷却规划设为指定名称或序号的规划", SelectPlan);
 
-        _slashCmd.AddSubcommand("helpme").SetSimpleHandler("gather diagnostic information", HelpMe);
+        _slashCmd.AddSubcommand("helpme").SetSimpleHandler("收集诊断信息", HelpMe);
 
         _slashCmd.Register();
         _slashCmd.RegisterAlias("/vbmai", "ai"); // TODO: deprecated
@@ -117,7 +117,7 @@ internal sealed class SlashCommandService(
             if (preset != null)
                 SetOrToggle(preset, toggle, exclusive);
             else
-                Service.ChatError($"Failed to find preset '{presetName}'");
+                Service.ChatError($"未找到预设「{presetName}」");
         }
 
         void ClearByName(ReadOnlySpan<char> presetName)
@@ -129,44 +129,44 @@ internal sealed class SlashCommandService(
                 rotation.Deactivate(preset);
             }
             else
-                Service.ChatError($"Failed to find preset '{presetName}'");
+                Service.ChatError($"未找到预设「{presetName}」");
         }
 
-        cmd.SetSimpleHandler("toggle autorotation ui", () => mediator.Publish(new ToggleWindow(typeof(UIRotationWindow))));
-        cmd.AddSubcommand("clear").SetSimpleHandler("clear current preset; autorotation will do nothing unless plan is active", () =>
+        cmd.SetSimpleHandler("开关自动循环界面", () => mediator.Publish(new ToggleWindow(typeof(UIRotationWindow))));
+        cmd.AddSubcommand("clear").SetSimpleHandler("清除当前预设；除非冷却规划处于激活状态，否则自动循环不会执行任何操作", () =>
         {
             Service.Log($"Console: clearing autorotation preset(s) '{rotation.PresetNames}'");
             rotation.Clear();
         });
-        cmd.AddSubcommand("disable").SetSimpleHandler("force disable autorotation; no actions will be executed automatically even if plan is active", () =>
+        cmd.AddSubcommand("disable").SetSimpleHandler("强制关闭自动循环；即使冷却规划处于激活状态也不会自动执行技能", () =>
         {
             Service.Log($"Console: force-disabling from presets '{rotation.PresetNames}'");
             rotation.SetForceDisabled();
         });
-        cmd.AddSubcommand("set").SetComplexHandler("<preset>", "start executing specified preset, and deactivate others", preset =>
+        cmd.AddSubcommand("set").SetComplexHandler("<preset>", "开始执行指定预设，并停用其他预设", preset =>
         {
             SetOrToggleByName(preset, false, true);
             return true;
         });
         var toggle = cmd.AddSubcommand("toggle");
-        toggle.SetSimpleHandler("force disable autorotation if not already; otherwise clear overrides", () => SetOrToggle(RotationModuleManager.ForceDisable, true, true));
-        toggle.SetComplexHandler("<preset>", "start executing specified preset unless it's already active; clear otherwise", preset =>
+        toggle.SetSimpleHandler("若尚未强制关闭则强制关闭自动循环；否则清除覆盖", () => SetOrToggle(RotationModuleManager.ForceDisable, true, true));
+        toggle.SetComplexHandler("<preset>", "若指定预设尚未激活则开始执行，否则清除", preset =>
         {
             SetOrToggleByName(preset, true, true);
             return true;
         });
 
-        cmd.AddSubcommand("activate").SetComplexHandler("<preset>", "add specified preset to active list", preset =>
+        cmd.AddSubcommand("activate").SetComplexHandler("<preset>", "将指定预设加入激活列表", preset =>
         {
             SetOrToggleByName(preset, false, false);
             return true;
         });
-        cmd.AddSubcommand("deactivate").SetComplexHandler("<preset>", "remove specified preset from active list", preset =>
+        cmd.AddSubcommand("deactivate").SetComplexHandler("<preset>", "将指定预设从激活列表中移除", preset =>
         {
             ClearByName(preset);
             return true;
         });
-        cmd.AddSubcommand("togglemulti").SetComplexHandler("<preset>", "if specified preset is in active list, disable it, otherwise enable it", preset =>
+        cmd.AddSubcommand("togglemulti").SetComplexHandler("<preset>", "若指定预设已在激活列表中则关闭，否则启用", preset =>
         {
             SetOrToggleByName(preset, true, false);
             return true;
@@ -179,21 +179,21 @@ internal sealed class SlashCommandService(
         var masterSlot = masterString.StartsWith("slot", StringComparison.OrdinalIgnoreCase) ? int.Parse(masterString[4..]) - 1 : Array.FindIndex(worldstateGlobal.Party.Members, m => worldstateGlobal.Actors.Find(m.InstanceId)?.Name == ms);
         if (worldstateGlobal.Party[masterSlot] == null)
         {
-            Service.ChatError($"Error: can't find {masterString} in our party");
+            Service.ChatError($"错误：小队中找不到 {masterString}");
             return true;
         }
 
         var m = rotation.Presets.FirstOrDefault(p => p.Modules.Any(m => m.Type.FullName == "BossMod.Autorotation.MiscAI.FollowSlot"));
         if (m == null)
         {
-            Service.ChatMessage("FollowSlot isn't active, nothing to do.");
+            Service.ChatMessage("FollowSlot 未激活，无需操作。");
             return true;
         }
 
         var mod = m.Modules.First(m => m.Type.FullName == "BossMod.Autorotation.MiscAI.FollowSlot");
         mod.TransientSettings.Clear();
         mod.TransientSettings.Add(new(default, 0, new StrategyValueInt() { Value = masterSlot }));
-        Service.ChatMessage($"Following slot {masterSlot}.");
+        Service.ChatMessage($"正在跟随栏位 {masterSlot}。");
 
         return true;
     }
@@ -203,13 +203,13 @@ internal sealed class SlashCommandService(
         var m = rotation.Presets.FirstOrDefault(p => p.Modules.Any(m => m.Type.FullName == "BossMod.Autorotation.MiscAI.FollowSlot"));
         if (m == null)
         {
-            Service.ChatMessage("FollowSlot isn't active, nothing to do.");
+            Service.ChatMessage("FollowSlot 未激活，无需操作。");
             return;
         }
 
         var mod = m.Modules.First(m => m.Type.FullName == "BossMod.Autorotation.MiscAI.FollowSlot");
         mod.TransientSettings.Clear();
-        Service.ChatMessage("No longer following.");
+        Service.ChatMessage("已停止跟随。");
     }
 
     private bool SelectPlan(ReadOnlySpan<char> args)
@@ -217,7 +217,7 @@ internal sealed class SlashCommandService(
         var arg = args.ToString();
         if (bossmod.DrawnModule is not { } module)
         {
-            Service.ChatError("select-plan can only be used while inside the instance.");
+            Service.ChatError("select-plan 只能在副本内使用。");
             return true;
         }
 
@@ -235,11 +235,11 @@ internal sealed class SlashCommandService(
             {
                 plans.SelectedIndex = ix;
                 rotation.Database.Plans.ModifyManifest(module.GetType(), player.Class);
-                Service.ChatMessage($"Selected plan '{plans.Plans[ix].Name}' for encounter {module.GetType()}");
+                Service.ChatMessage($"已为战斗 {module.GetType()} 选择规划「{plans.Plans[ix].Name}」");
                 return;
             }
 
-            Service.ChatError($"Invalid index. There are {plans.Plans.Count} plans available.");
+            Service.ChatError($"序号无效。当前共有 {plans.Plans.Count} 个规划。");
         }
 
         var ix = plans.Plans.FindIndex(p => p.Name == arg);
@@ -255,42 +255,42 @@ internal sealed class SlashCommandService(
             return true;
         }
 
-        Service.ChatMessage("Usage: /vbm select-plan # or /vbm select-plan <name>");
+        Service.ChatMessage("用法：/vbm select-plan # 或 /vbm select-plan <名称>");
         return true;
     }
 
     private void RegisterAISlashCommands(SlashCommandHandler cmd)
     {
         var aiConfig = Service.Config.Get<AIConfig>();
-        cmd.SetSimpleHandler("toggle multibox ui", () =>
+        cmd.SetSimpleHandler("开关多开界面", () =>
         {
             aiConfig.DrawUI ^= true;
             aiConfig.Modified.Fire();
         });
-        cmd.AddSubcommand("on").SetSimpleHandler("enable AI mode", () =>
+        cmd.AddSubcommand("on").SetSimpleHandler("启用 AI 模式", () =>
         {
             var was = aiConfig.Enabled;
             aiConfig.Enabled = true;
             aiConfig.Modified.Fire();
             if (aiConfig.ChatConfirmation && !was)
-                Service.ChatMessage("AI enabled");
+                Service.ChatMessage("AI 已启用");
         });
-        cmd.AddSubcommand("off").SetSimpleHandler("disable AI mode", () =>
+        cmd.AddSubcommand("off").SetSimpleHandler("关闭 AI 模式", () =>
         {
             var was = aiConfig.Enabled;
             aiConfig.Enabled = false;
             aiConfig.Modified.Fire();
             if (aiConfig.ChatConfirmation && was)
-                Service.ChatMessage("AI disabled");
+                Service.ChatMessage("AI 已关闭");
         });
-        cmd.AddSubcommand("toggle").SetSimpleHandler("toggle AI mode", () =>
+        cmd.AddSubcommand("toggle").SetSimpleHandler("开关 AI 模式", () =>
         {
             aiConfig.Enabled ^= true;
             aiConfig.Modified.Fire();
             if (aiConfig.ChatConfirmation)
-                Service.ChatMessage($"AI {(aiConfig.Enabled ? "enabled" : "disabled")}");
+                Service.ChatMessage($"AI {(aiConfig.Enabled ? "已启用" : "已关闭")}");
         });
-        cmd.AddSubcommand("follow").SetComplexHandler("<name>/slot<N>", "enable multibox mode and follow party member with specified name or at specified slot", masterString =>
+        cmd.AddSubcommand("follow").SetComplexHandler("<name>/slot<N>", "启用多开模式并跟随指定名称或栏位的小队成员", masterString =>
         {
             var ms = masterString.ToString();
             var masterSlot = masterString.StartsWith("slot", StringComparison.OrdinalIgnoreCase) ? int.Parse(masterString[4..]) - 1 : Array.FindIndex(worldstateGlobal.Party.Members, m => worldstateGlobal.Actors.Find(m.InstanceId)?.Name == ms);
@@ -298,10 +298,10 @@ internal sealed class SlashCommandService(
             {
                 mediator.Publish(new SetFollowSlot(masterSlot));
                 if (aiConfig.ChatConfirmation)
-                    Service.ChatMessage($"AI follow slot = {masterSlot}");
+                    Service.ChatMessage($"AI 跟随栏位 = {masterSlot}");
             }
             else
-                Service.ChatError($"Error: can't find {masterString} in our party");
+                Service.ChatError($"错误：小队中找不到 {masterString}");
             return true;
         });
 
@@ -413,6 +413,6 @@ internal sealed class SlashCommandService(
 
         ImGui.SetClipboardText($"```{diag.ToString()}```");
 
-        Service.ChatMessage("Diagnostic data has been copied to your clipboard.");
+        Service.ChatMessage("诊断数据已复制到剪贴板。");
     }
 }

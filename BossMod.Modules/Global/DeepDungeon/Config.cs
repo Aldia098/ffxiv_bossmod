@@ -6,49 +6,49 @@ using Lumina.Excel.Sheets;
 
 namespace BossMod.Global.DeepDungeon;
 
-[ConfigDisplay(Name = "Auto-DeepDungeon (Experimental)", Parent = typeof(ModuleConfig))]
+[ConfigDisplay(Name = "自动深层迷宫（实验性）", Parent = typeof(ModuleConfig))]
 public class AutoDDConfig : ConfigNode
 {
     public enum ClearBehavior
     {
-        [PropertyDisplay("Do not auto target")]
+        [PropertyDisplay("不自动选目标")]
         None,
-        [PropertyDisplay("Stop when passage opens")]
+        [PropertyDisplay("通道开启时停止")]
         Passage,
-        [PropertyDisplay("Target everything if not at level cap, otherwise stop when passage opens")]
+        [PropertyDisplay("未满级时攻击所有目标，否则在通道开启时停止")]
         Leveling,
-        [PropertyDisplay("Target everything")]
+        [PropertyDisplay("攻击所有目标")]
         All,
     }
 
-    [PropertyDisplay("Enable module", tooltip: "This is experimental. Use at your own risk. You will sometimes need to help the AI to navigate.")]
+    [PropertyDisplay("启用模块", tooltip: "此功能为实验性，请自行承担风险。有时需要你协助 AI 导航。")]
     public bool Enable = true;
-    [PropertyDisplay("Enable minimap")]
+    [PropertyDisplay("启用小地图")]
     public bool EnableMinimap = true;
-    [PropertyDisplay("Minimap scale")]
+    [PropertyDisplay("小地图缩放")]
     [PropertySlider(0.2f, 3)]
     public float MinimapScale = 1.0f;
-    [PropertyDisplay("Try to avoid traps", tooltip: "Avoid known trap locations sourced from Palantir data. (Traps revealed by a Pomander of Sight will always be avoided.)")]
+    [PropertyDisplay("尽量避开陷阱", tooltip: "避开来自 Palantir 数据的已知陷阱位置。（视界魔石揭示的陷阱始终会被避开。）")]
     public bool TrapHints = true;
-    [PropertyDisplay("Draw potential trap locations in game world")]
+    [PropertyDisplay("在游戏场景中绘制可能的陷阱位置")]
     public bool DrawTraps = false;
 
-    [PropertyDisplay("Open chests")]
+    [PropertyDisplay("打开宝箱")]
     public bool OpenTreasure = true;
 
-    [PropertyDisplay("Automatic mob targeting behavior")]
+    [PropertyDisplay("自动选怪行为")]
     public ClearBehavior AutoClear = ClearBehavior.Leveling;
 
-    [PropertyDisplay("Disable DoTs on non-boss floors (only affects VBM autorotation)")]
+    [PropertyDisplay("在非首领层禁用持续伤害（仅影响 VBM 自动循环）")]
     public bool ForbidDOTs = false;
 
-    [PropertyDisplay("Max number of mobs to pull before pausing navigation (0 = do not navigate while in combat)")]
+    [PropertyDisplay("暂停导航前最多拉怪数量（0 = 战斗中不导航）")]
     [PropertySlider(0, 15)]
     public int MaxPull = 0;
-    [PropertyDisplay("Try to use terrain to LOS attacks", tooltip: "This feature is experimental. In certain cases, it may not be able to find a safe zone for you. Keep an eye on your character.")]
+    [PropertyDisplay("尽量利用地形卡视野", tooltip: "此功能为实验性。某些情况下可能找不到安全区，请留意角色。")]
     public bool AutoLOS = false;
 
-    [PropertyDisplay("Reveal all rooms before proceeding to next floor")]
+    [PropertyDisplay("进入下一层前先探索全部房间")]
     public bool FullClear = false;
 
     public BitMask AutoPoms;
@@ -57,13 +57,13 @@ public class AutoDDConfig : ConfigNode
 
     public override void DrawCustom(string? page, UITree tree, WorldState ws, RotationDatabase? db)
     {
-        UIMisc.SectionHeader("Auto-poms");
+        UIMisc.SectionHeader("自动魔石");
 
         using var _ = ImRaii.PushIndent(ImGui.GetFrameHeight());
 
         ImGui.Spacing();
 
-        ImGui.TextWrapped("Selected pomanders will be used when a gold chest contains one that you can't carry. Disabled while in parties.");
+        ImGui.TextWrapped("当金宝箱中出现你无法携带的魔石时，会使用已选中的魔石。组队时禁用。");
 
         ImGui.Spacing();
 

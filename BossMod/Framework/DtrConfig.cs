@@ -7,57 +7,57 @@ using Dalamud.Interface.Utility.Raii;
 namespace BossMod;
 
 // includes a bunch of random general config options, the name of the class is vestigial
-[ConfigDisplay(Name = "Interface", Order = -10, Group = "General")]
+[ConfigDisplay(Name = "界面", Order = -10, Group = "常规")]
 public sealed class DtrConfig : ConfigNode
 {
-    [PropertyDisplay("Hide windows when game UI is hidden")]
+    [PropertyDisplay("游戏界面隐藏时同时隐藏窗口")]
     public bool HideWithGameUi = true;
 
-    [PropertyDisplay("Occlude in-world guide elements", tooltip: "If enabled, shapes that BossMod draws in the game world, such as movement hints and deep dungeon trap indicators, will appear 'behind' other objects the same way that native AOE indicators do.", since: "7.5.7.15")]
+    [PropertyDisplay("让场景内引导元素被遮挡", tooltip: "启用后，BossMod 在游戏场景中绘制的形状（如移动提示与深层迷宫陷阱指示）会像原生范围伤害指示一样显示在其他物体后方。", since: "7.5.7.15")]
     public bool Occlude = false;
 
-    [PropertyDisplay("Occluded item transparency", depends: nameof(Occlude))]
+    [PropertyDisplay("被遮挡元素的透明度", depends: nameof(Occlude))]
     [PropertySlider(0, 1)]
     public float OcclusionAlpha = 0.1f;
 
     public enum DtrStatus
     {
-        [PropertyDisplay("Disabled")]
+        [PropertyDisplay("禁用")]
         None,
-        [PropertyDisplay("Text only")]
+        [PropertyDisplay("仅文字")]
         TextOnly,
-        [PropertyDisplay("With icon")]
+        [PropertyDisplay("带图标")]
         Icon
     }
 
-    [PageStart("Server info bar")]
-    [PropertyDisplay("Autorotation status indicator")]
+    [PageStart("服务器信息栏")]
+    [PropertyDisplay("自动循环状态指示")]
     [PropertyRadio(inline: true)]
     public DtrStatus ShowAutorot = Service.Config.Get<AutorotationConfig>().ShowDTR;
 
-    [PropertyDisplay("Show legacy AI status")]
+    [PropertyDisplay("显示旧版 AI 状态")]
     public bool ShowAI = Service.Config.Get<AIConfig>().ShowDTR;
 
-    [PropertyDisplay("Show performance stats")]
+    [PropertyDisplay("显示性能统计")]
     public bool ShowStats = Service.Config.Get<AutorotationConfig>().ShowStatsDTR;
 
     public List<string> ShowPresets = ["VBM Default", "VBM AI"];
 
     public override void DrawCustom(string? page, UITree tree, WorldState ws, RotationDatabase? db)
     {
-        if (db == null || page != "Server info bar")
+        if (db == null || page != "服务器信息栏")
             return;
 
         var modified = false;
 
-        ConfigUI.DrawHelp("A separate info bar entry will be created for each preset you select here. The entry can be clicked to toggle the preset on and off.");
+        ConfigUI.DrawHelp("此处选择的每个预设都会在服务器信息栏中单独显示一项。点击该项即可开关对应预设。");
 
         ImGui.SetNextItemWidth(300 * ImGuiHelpers.GlobalScale);
 
         List<string> add = [];
         List<string> remove = [];
 
-        using (var combo = ImRaii.Combo("Presets to display", "Select..."))
+        using (var combo = ImRaii.Combo("要显示的预设", "选择..."))
         {
             if (combo)
             {
@@ -77,13 +77,13 @@ public sealed class DtrConfig : ConfigNode
             if (ImGui.IsItemClicked(ImGuiMouseButton.Right))
                 remove.Add(p);
             if (ImGui.IsItemHovered())
-                ImGui.SetTooltip("Right-click to remove");
+                ImGui.SetTooltip("右键移除");
             ImGui.SameLine();
         }
 
         using (ImRaii.Disabled(ShowPresets.Count == 0))
         {
-            if (UIMisc.IconButtonWithText(Dalamud.Interface.FontAwesomeIcon.SquareXmark, "Remove all"))
+            if (UIMisc.IconButtonWithText(Dalamud.Interface.FontAwesomeIcon.SquareXmark, "全部移除"))
                 remove.AddRange(ShowPresets);
         }
 

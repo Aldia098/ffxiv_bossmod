@@ -113,7 +113,7 @@ public class ColumnPlayerDetails : Timeline.ColumnGroup
 
                 using (ImRaii.Disabled(!haveDifferentPhaseTimes))
                 {
-                    if (ImGui.Button("Sync phase durations to replay"))
+                    if (ImGui.Button("将阶段时长同步到回放"))
                     {
                         for (var i = 0; i < _tree.Phases.Count; ++i)
                             _planner.Plan.PhaseDurations[i] = _tree.Phases[i].Duration;
@@ -131,7 +131,7 @@ public class ColumnPlayerDetails : Timeline.ColumnGroup
 
         var isDefault = selection == list.SelectedIndex;
         ImGui.SameLine();
-        if (ImGui.Checkbox("Default", ref isDefault))
+        if (ImGui.Checkbox("默认", ref isDefault))
         {
             list.SelectedIndex = isDefault ? selection : -1;
             _planDatabase.ModifyManifest(moduleType, _playerClass);

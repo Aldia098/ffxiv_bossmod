@@ -25,7 +25,7 @@ public static class Overlays
         if (UIMisc.IconButton(FontAwesomeIcon.Cog, new(w, 0)))
             Service.Mediator.Publish(new ShowConfigNode(configType));
         if (ImGui.IsItemHovered())
-            ImGui.SetTooltip("Open settings");
+            ImGui.SetTooltip("打开设置");
         ImGui.SameLine();
         if (UIMisc.IconButton(FontAwesomeIcon.SquareXmark, new(w, 0)))
             onClose.Invoke();

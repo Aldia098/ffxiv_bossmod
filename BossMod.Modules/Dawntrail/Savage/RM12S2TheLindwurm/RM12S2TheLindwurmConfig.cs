@@ -23,41 +23,41 @@ public class RM12S2TheLindwurmConfig : ConfigNode
 
 public enum Clockspot
 {
-    [PropertyDisplay("North")]
+    [PropertyDisplay("北")]
     N,
-    [PropertyDisplay("Northeast")]
+    [PropertyDisplay("东北")]
     NE,
-    [PropertyDisplay("East")]
+    [PropertyDisplay("东")]
     E,
-    [PropertyDisplay("Southeast")]
+    [PropertyDisplay("东南")]
     SE,
-    [PropertyDisplay("South")]
+    [PropertyDisplay("南")]
     S,
-    [PropertyDisplay("Southwest")]
+    [PropertyDisplay("西南")]
     SW,
-    [PropertyDisplay("West")]
+    [PropertyDisplay("西")]
     W,
-    [PropertyDisplay("Northwest")]
+    [PropertyDisplay("西北")]
     NW
 }
 
 public enum Replication2Role
 {
-    [PropertyDisplay("Boss")]
+    [PropertyDisplay("首领")]
     Boss,
-    [PropertyDisplay("None")]
+    [PropertyDisplay("无")]
     None,
-    [PropertyDisplay("Cone (CW)")]
+    [PropertyDisplay("扇形（顺时针）")]
     Cone1,
-    [PropertyDisplay("Cone (CCW)")]
+    [PropertyDisplay("扇形（逆时针）")]
     Cone2,
-    [PropertyDisplay("Stack (CW)")]
+    [PropertyDisplay("分摊（顺时针）")]
     Stack1,
-    [PropertyDisplay("Stack (CCW)")]
+    [PropertyDisplay("分摊（逆时针）")]
     Stack2,
-    [PropertyDisplay("Defam (CW)")]
+    [PropertyDisplay("分散（顺时针）")]
     Defam1,
-    [PropertyDisplay("Defam (CCW)")]
+    [PropertyDisplay("分散（逆时针）")]
     Defam2,
 }
 
@@ -165,21 +165,21 @@ public class Replication2Tethers
 
 public enum Replication3Role
 {
-    [PropertyDisplay("Stack N1")]
+    [PropertyDisplay("分摊 北1")]
     Stack1,
-    [PropertyDisplay("Stack N2")]
+    [PropertyDisplay("分摊 北2")]
     Stack2,
-    [PropertyDisplay("Stack S1")]
+    [PropertyDisplay("分摊 南1")]
     Stack3,
-    [PropertyDisplay("Stack S2")]
+    [PropertyDisplay("分摊 南2")]
     Stack4,
-    [PropertyDisplay("Defam N1")]
+    [PropertyDisplay("分散 北1")]
     Defam1,
-    [PropertyDisplay("Defam N2")]
+    [PropertyDisplay("分散 北2")]
     Defam2,
-    [PropertyDisplay("Defam S1")]
+    [PropertyDisplay("分散 南1")]
     Defam3,
-    [PropertyDisplay("Defam S2")]
+    [PropertyDisplay("分散 南2")]
     Defam4,
 }
 

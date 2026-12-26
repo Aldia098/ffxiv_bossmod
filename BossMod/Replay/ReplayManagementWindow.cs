@@ -77,7 +77,7 @@ public class ReplayManagementWindow : UIWindow
     {
         DrawRecordingStatus();
 
-        if (UIMisc.ToggleButton(!IsRecording() ? "Start recording###rec" : "Stop recording###rec", IsRecording(), 0xff000080))
+        if (UIMisc.ToggleButton(!IsRecording() ? "开始录制###rec" : "停止录制###rec", IsRecording(), 0xff000080))
         {
             if (!IsRecording())
             {
@@ -90,8 +90,8 @@ public class ReplayManagementWindow : UIWindow
             }
         }
 
-        UIMisc.SameLineOrWrap(UIMisc.ButtonWidth("Open Replay Folder"));
-        if (ImGui.Button("Open Replay Folder") && _logDir != null)
+        UIMisc.SameLineOrWrap(UIMisc.ButtonWidth("打开回放文件夹"));
+        if (ImGui.Button("打开回放文件夹") && _logDir != null)
             _lastErrorMessage = OpenDirectory(_logDir);
 
         if (_lastErrorMessage.Length > 0)
@@ -99,10 +99,10 @@ public class ReplayManagementWindow : UIWindow
 
         if (_recorder != null)
         {
-            ImGui.SetNextItemWidth(MathF.Max(ImGui.GetContentRegionAvail().X - UIMisc.ButtonWidth("Add log marker") - ImGui.GetStyle().ItemSpacing.X, 100));
-            ImGui.InputTextWithHint("###msg", "Log marker text, e.g. 'wipe here'", ref _message, 1024);
+            ImGui.SetNextItemWidth(MathF.Max(ImGui.GetContentRegionAvail().X - UIMisc.ButtonWidth("添加日志标记") - ImGui.GetStyle().ItemSpacing.X, 100));
+            ImGui.InputTextWithHint("###msg", "日志标记文本，例如「此处灭团」", ref _message, 1024);
             ImGui.SameLine();
-            if (ImGui.Button("Add log marker") && _message.Length > 0)
+            if (ImGui.Button("添加日志标记") && _message.Length > 0)
             {
                 _ws.Execute(new WorldState.OpUserMarker(_message));
                 _message = "";
@@ -110,7 +110,7 @@ public class ReplayManagementWindow : UIWindow
         }
 
         ImGui.SetNextItemOpen(_showCull);
-        _showCull = ImGui.CollapsingHeader("Cull old replays");
+        _showCull = ImGui.CollapsingHeader("清理旧回放");
         if (_showCull)
             DrawCull();
 
@@ -125,7 +125,7 @@ public class ReplayManagementWindow : UIWindow
             using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
                 UIMisc.IconText(FontAwesomeIcon.Circle);
             ImGui.SameLine();
-            ImGui.TextDisabled(_config.AutoRecord ? "Not recording (auto-record is on)" : "Not recording");
+            ImGui.TextDisabled(_config.AutoRecord ? "未在录制（自动录制已开启）" : "未在录制");
             return;
         }
 
@@ -133,8 +133,8 @@ public class ReplayManagementWindow : UIWindow
             UIMisc.IconText(FontAwesomeIcon.Circle);
         ImGui.SameLine();
         var elapsed = DateTime.Now - _recordingStart;
-        var reason = _recordingManual ? "manual" : _recordingDuty ? "duty" : _recordingActiveModules > 0 ? "boss module" : "auto";
-        ImGui.TextUnformatted($"Recording {(int)elapsed.TotalMinutes}:{elapsed.Seconds:D2} ({reason})");
+        var reason = _recordingManual ? "手动" : _recordingDuty ? "任务" : _recordingActiveModules > 0 ? "首领模块" : "自动";
+        ImGui.TextUnformatted($"正在录制 {(int)elapsed.TotalMinutes}:{elapsed.Seconds:D2}（{reason}）");
         if (_recordingName.Length > 0)
         {
             ImGui.SameLine();
@@ -149,7 +149,7 @@ public class ReplayManagementWindow : UIWindow
         var totalBytes = _cullFiles.Sum(f => f.File.Exists ? f.File.Length : 0);
         var hasFilter = _cullMaxDurationSec > 0 || _cullDutyKey.Length > 0;
 
-        if (ImGui.Button("Refresh"))
+        if (ImGui.Button("刷新"))
         {
             _cullFiles = ReplayFileMeta.Scan(_logDir, _config.ZoneSubfolders);
             _cullStatus = "";
@@ -157,15 +157,15 @@ public class ReplayManagementWindow : UIWindow
         ImGui.SameLine();
         using (ImRaii.Disabled(matching.Count == 0 || !hasFilter))
         {
-            if (UIMisc.DangerousButton("Delete matching"))
+            if (UIMisc.DangerousButton("删除匹配项"))
                 DeleteMatching(matching);
         }
         if (!hasFilter && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
-            ImGui.SetTooltip("Set a duration threshold and/or select a duty");
+            ImGui.SetTooltip("请设置时长阈值和/或选择任务");
 
-        ImGui.Text($"Replays: {_cullFiles.Count} files, {totalBytes / (1024.0 * 1024.0):f1} MiB | Matched: {matching.Count}");
+        ImGui.Text($"回放：{_cullFiles.Count} 个文件，{totalBytes / (1024.0 * 1024.0):f1} MiB | 匹配：{matching.Count}");
 
-        ImGui.TextUnformatted("Shorter than (seconds)");
+        ImGui.TextUnformatted("短于（秒）");
         ImGui.SetNextItemWidth(100 * ImGuiHelpers.GlobalScale);
         ImGui.InputFloat("###cullDuration", ref _cullMaxDurationSec);
         if (_cullMaxDurationSec < 0)
@@ -175,14 +175,14 @@ public class ReplayManagementWindow : UIWindow
         if (_cullDutyKey.Length > 0 && dutyKeys.All(d => d.Key != _cullDutyKey))
             _cullDutyKey = "";
 
-        var dutyPreview = _cullDutyKey.Length == 0 ? "(any duty)" : $"{_cullDutyKey} ({dutyKeys.First(d => d.Key == _cullDutyKey).Count})";
-        ImGui.TextUnformatted("Duty");
+        var dutyPreview = _cullDutyKey.Length == 0 ? "（任意任务）" : $"{_cullDutyKey} ({dutyKeys.First(d => d.Key == _cullDutyKey).Count})";
+        ImGui.TextUnformatted("任务");
         ImGui.SetNextItemWidth(250 * ImGuiHelpers.GlobalScale);
         using (var combo = ImRaii.Combo("###cullDuty", dutyPreview))
         {
             if (combo)
             {
-                if (ImGui.Selectable("(any duty)", _cullDutyKey.Length == 0))
+                if (ImGui.Selectable("（任意任务）", _cullDutyKey.Length == 0))
                     _cullDutyKey = "";
                 foreach (var d in dutyKeys)
                 {
@@ -223,7 +223,7 @@ public class ReplayManagementWindow : UIWindow
 
         _manager.UnloadPaths(deleted);
         _cullFiles = ReplayFileMeta.Scan(_logDir, _config.ZoneSubfolders);
-        _cullStatus = failed == 0 ? $"Deleted {deleted.Count} file(s)." : $"Deleted {deleted.Count} file(s), {failed} failed.";
+        _cullStatus = failed == 0 ? $"已删除 {deleted.Count} 个文件。" : $"已删除 {deleted.Count} 个文件，{failed} 个失败。";
     }
 
     public bool IsRecording() => _recorder != null;
@@ -233,7 +233,7 @@ public class ReplayManagementWindow : UIWindow
         SetVisible(false);
     }
 
-    private void UpdateTitle() => WindowName = $"Replay recording: {(_recorder != null ? "in progress..." : "idle")}{_windowID}";
+    private void UpdateTitle() => WindowName = $"回放录制：{(_recorder != null ? "进行中..." : "空闲")}{_windowID}";
 
     public bool ShouldAutoRecord => _config.AutoRecord && (_config.AutoARR || !Service.Condition[Dalamud.Game.ClientState.Conditions.ConditionFlag.DutyRecorderPlayback]);
 
@@ -373,7 +373,7 @@ public class ReplayManagementWindow : UIWindow
     private string OpenDirectory(DirectoryInfo dir)
     {
         if (!dir.Exists)
-            return $"Directory '{dir}' not found.";
+            return $"未找到目录 '{dir}'。";
 
         try
         {
@@ -383,7 +383,7 @@ public class ReplayManagementWindow : UIWindow
         catch (Exception e)
         {
             Service.Log($"Error opening directory {dir}: {e}");
-            return $"Failed to open folder '{dir}', open it manually.";
+            return $"无法打开文件夹 '{dir}'，请手动打开。";
         }
     }
 }

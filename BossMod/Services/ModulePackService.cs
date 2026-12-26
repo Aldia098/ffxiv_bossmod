@@ -124,7 +124,7 @@ public sealed class ModulePackService(IDalamudPluginInterface dalamud, IPluginLo
         ReloadAll(ctxOld?.Assemblies ?? [], ctxNew?.Assemblies ?? []);
         ctxOld?.Unload();
 
-        Service.ShowNotification($"Reloaded {Path.GetFileName(fullPath)}");
+        Service.ShowNotification($"已重新加载 {Path.GetFileName(fullPath)}");
     }
 
     private void OnFileDeleted(string fullPath)
@@ -134,7 +134,7 @@ public sealed class ModulePackService(IDalamudPluginInterface dalamud, IPluginLo
             ReloadAll(ctx.Assemblies, []);
             ctx.Unload();
 
-            Service.ShowNotification($"Unloaded {Path.GetFileName(fullPath)}");
+            Service.ShowNotification($"已卸载 {Path.GetFileName(fullPath)}");
         }
     }
 

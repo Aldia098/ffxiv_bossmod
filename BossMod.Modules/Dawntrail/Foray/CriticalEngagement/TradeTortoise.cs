@@ -284,6 +284,6 @@ public class TradeTortoise(ModuleInit init) : CEModule(init, new(72, -545), new 
 [ConfigDisplay(Parent = typeof(DawntrailConfig))]
 public class TradeTortoiseConfig : ConfigNode
 {
-    [PropertyDisplay("Automatically solve the coin minigame (if AI mode or NormalMovement is active)")]
+    [PropertyDisplay("自动完成硬币小游戏（若 AI 模式或普通移动已启用）")]
     public bool CoinGame = true;
 }
